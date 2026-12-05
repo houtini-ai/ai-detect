@@ -54,7 +54,9 @@ def test_mcp_server_end_to_end(tmp_path):
         out["detect"] = _payload(await session.call_tool(
             "detect_ai_text", {"text": TEXT, "model": "light", "device": "cpu"}))
         bad = await session.call_tool("detect_ai_text", {"text": TEXT, "model": "nope"})
-        out["bad_is_error"] = bool(bad.isError)
+        # SDK 2.x names the flag is_error; 1.x called it isError.
+        out["bad_is_error"] = bool(getattr(bad, "is_error", getattr(bad, "isError", False)))
+        out["bad_text"] = " ".join(getattr(c, "text", "") for c in bad.content)
         out["compare"] = _payload(await session.call_tool(
             "compare_texts", {"text_a": TEXT, "text_b": "It's fine, I suppose, for the money.",
                               "model": "light", "device": "cpu"}))
@@ -76,4 +78,8 @@ def test_mcp_server_end_to_end(tmp_path):
     assert d["counts"]["total"] == 2
     assert d["dashboard_url"].startswith(out["dash"]["url"] + "/#/scan/")
     assert out["bad_is_error"] is True
+    # The reason must reach the client, not just the flag. Under SDK 2.x only a
+    # ToolError's text is sent; any other exception arrives as a bare "Error
+    # executing tool detect_ai_text" (see server._report_errors).
+    assert "Unknown model 'nope'" in out["bad_text"] and "desklib" in out["bad_text"]
     assert {"a", "b", "delta_ai_pct"} <= set(out["compare"])

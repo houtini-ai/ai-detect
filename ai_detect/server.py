@@ -41,6 +41,7 @@ Run: ai-detect-mcp   (or: python -m ai_detect.server)
 """
 
 import atexit
+import functools
 import json
 import os
 import queue
@@ -69,6 +70,39 @@ try:
     from mcp.types import ToolAnnotations
 except ImportError:  # pragma: no cover - annotations are optional metadata
     ToolAnnotations = None
+
+try:  # SDK 2.x
+    from mcp.server.mcpserver.exceptions import ToolError
+except ImportError:  # SDK 1.x
+    from mcp.server.fastmcp.exceptions import ToolError
+
+# What a failure the user can act on is raised as: a bad argument or unknown
+# model (ValueError), a missing or unreadable file (OSError), a job, engine or
+# URL fetch that could not run (RuntimeError, which UrlFetchUnavailable is).
+_EXPECTED_ERRORS = (ValueError, RuntimeError, OSError)
+
+
+def _report_errors(fn):
+    """Let an anticipated failure's message reach the client.
+
+    MCP SDK 2.x sends a tool's exception text to the client only for a
+    ToolError. Anything else counts as a crash: the client gets just "Error
+    executing tool <name>" and the reason stays in the server log. (SDK 1.x sent
+    every message.) The errors this server raises on purpose are all one of
+    _EXPECTED_ERRORS, and their message is the useful part -- which model ids
+    exist, where the file was looked for, that URL input needs Playwright -- so
+    they are re-raised as ToolError. Anything else (TypeError, KeyError, ...) is
+    a bug and keeps the SDK's crash handling.
+    """
+    @functools.wraps(fn)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except ToolError:
+            raise
+        except _EXPECTED_ERRORS as e:
+            raise ToolError(str(e) or type(e).__name__) from e
+    return wrapper
 
 from ._version import __version__
 from .models import DEFAULT_MODEL, MODELS, REGISTRY
@@ -402,6 +436,7 @@ async def _detect(source, model, device, include_all_sentences, perplexity, ctx,
 
 
 @mcp.tool(annotations=_annot(title="Detect AI text", **_READ))
+@_report_errors
 async def detect_ai_text(
     text: str,
     model: str = DEFAULT_MODEL,
@@ -436,6 +471,7 @@ async def detect_ai_text(
 
 
 @mcp.tool(annotations=_annot(title="Detect AI text in a file", **_READ))
+@_report_errors
 async def detect_ai_file(
     path: str,
     model: str = DEFAULT_MODEL,
@@ -470,6 +506,7 @@ async def detect_ai_file(
 
 @mcp.tool(annotations=_annot(title="Detect AI text on a web page", readOnlyHint=True,
                              destructiveHint=False, idempotentHint=True, openWorldHint=True))
+@_report_errors
 async def detect_ai_url(
     url: str,
     model: str = DEFAULT_MODEL,
@@ -515,6 +552,7 @@ async def detect_ai_url(
 
 
 @mcp.tool(annotations=_annot(title="Compare two texts", **_READ))
+@_report_errors
 async def compare_texts(
     text_a: str,
     text_b: str,
@@ -543,6 +581,7 @@ async def compare_texts(
 
 @mcp.tool(annotations=_annot(title="Scan many files or URLs", readOnlyHint=True,
                              destructiveHint=False, idempotentHint=True, openWorldHint=True))
+@_report_errors
 async def scan_batch(items: list[str], model: str = DEFAULT_MODEL, device: str = "auto",
                      ctx: Context = None) -> dict:
     """Scan up to 200 file paths and/or URLs one after another and return one
@@ -558,6 +597,7 @@ async def scan_batch(items: list[str], model: str = DEFAULT_MODEL, device: str =
 
 
 @mcp.tool(annotations=_annot(title="Model status", **_READ))
+@_report_errors
 async def get_model_status(model: str = DEFAULT_MODEL) -> dict:
     """Is a model ready, downloading, not downloaded or failed?
 
@@ -577,6 +617,7 @@ async def get_model_status(model: str = DEFAULT_MODEL) -> dict:
 
 
 @mcp.tool(annotations=_annot(title="List models", **_READ))
+@_report_errors
 async def list_models() -> dict:
     """List every detection model: size, licence, RAID leaderboard rank (with its
     source and the date it was read), runtime, and download status. Never
@@ -592,6 +633,7 @@ async def list_models() -> dict:
 
 @mcp.tool(annotations=_annot(title="Download a model", readOnlyHint=False, destructiveHint=False,
                              idempotentHint=True, openWorldHint=True))
+@_report_errors
 async def prefetch(model: str = DEFAULT_MODEL) -> dict:
     """Start downloading a model's weights from Hugging Face in the background so
     the first detection is not delayed. `model` is an id, or 'all'. Returns at
@@ -610,6 +652,7 @@ async def prefetch(model: str = DEFAULT_MODEL) -> dict:
 
 @mcp.tool(annotations=_annot(title="Open the dashboard", readOnlyHint=False,
                              destructiveHint=False, idempotentHint=True, openWorldHint=False))
+@_report_errors
 async def open_dashboard(open_browser: bool = False) -> dict:
     """Return the URL of the local web UI (bound to 127.0.0.1), starting it if
     needed. It shows scan results with highlighted text, the tells panel,
