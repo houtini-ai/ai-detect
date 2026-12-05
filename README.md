@@ -706,9 +706,9 @@ I timed both model families on my own machine on 5 Dec 2026: Windows 11 with two
 |---|---|---|---|
 | `gpttrace-150m` (the default) | ONNX | 248 ms | 205 ms on DirectML |
 | `light` | ONNX | 139 ms | 143 ms on DirectML |
-| `desklib` | PyTorch | 2,183 ms | 298 ms on CUDA |
+| `desklib` | PyTorch | 2,312 ms | 158 ms on CUDA |
 
-Between CPU and GPU, no score moved by more than 0.001. The `desklib` figures come from the PyTorch builds I had to hand: 2.15.0 (CPU build) for the CPU run, 2.10.0 with CUDA 13.0 for the GPU one.
+Between CPU and GPU, no score moved by more than 0.001. Both `desklib` runs used the same PyTorch, 2.14.1 with CUDA 13.0, installed with the command below.
 
 ### The ONNX models: stay on the CPU
 
@@ -727,7 +727,7 @@ If you pass `--device cuda` and there's no GPU provider, ai-detect prints the sw
 
 ### The PyTorch models: worth it
 
-`desklib` went from a little over two seconds an article to under a third of a second, about seven times quicker. On one article you'd barely notice. Over a batch, or an ensemble with `desklib` and `conpara` in it, it adds up fast.
+`desklib` went from a little over two seconds an article to about a sixth of a second, roughly fourteen times quicker. On one article that's a couple of seconds saved. Over a batch, or an ensemble with `desklib` and `conpara` in it, it adds up fast.
 
 What you need is a CUDA build of PyTorch, and on Windows you don't get one by default: pip and uv both install the CPU-only build from PyPI, NVIDIA card or not. The easiest fix I've found is uv's `--torch-backend auto`, which reads your graphics driver and picks the CUDA build to match. You'll need `uv` for this one. From the cloned folder, with the virtual environment made as in [Clone and pip on Windows](#clone-and-pip-on-windows):
 
@@ -735,7 +735,7 @@ What you need is a CUDA build of PyTorch, and on Windows you don't get one by de
 uv pip install --python .venv torch --torch-backend auto --reinstall-package torch
 ```
 
-On my machine (NVIDIA driver 610.88) that picked `torch 2.14.1+cu130`, a 1.85 GB download. A later `uv sync` puts the CPU build back, so run it again after one. If you'd rather stick with pip, PyTorch's [install selector](https://pytorch.org/get-started/locally/) gives you the command for your CUDA version.
+On my machine (NVIDIA driver 610.88) that swapped 2.15.0 for `torch 2.14.1+cu130`, a 1.85 GB download, and the `desklib` timings above are from that build. A later `uv sync` puts the CPU build back, so run it again after one. If you'd rather stick with pip, PyTorch's [install selector](https://pytorch.org/get-started/locally/) gives you the command for your CUDA version.
 
 On Linux, the default install (the one without the CPU-only option) already gets the CUDA build.
 

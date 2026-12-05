@@ -9,7 +9,7 @@
 - **The PyTorch models (`desklib`, `tabularis`, `conpara`) use the GPU with the most free memory**, not always the first. Free memory is read from `nvidia-smi` and matched to PyTorch's devices by UUID, because `torch.cuda.mem_get_info` creates a CUDA context on every device it is asked about and holds it for the life of the process (seen on two RTX 4090s: a context appeared on the card queried and nothing else). Under `--device auto`, a model that would not fit on even the emptiest GPU, with 1 GB to spare, runs on the CPU and says so in the log; `--device cuda` still tries the emptiest GPU. Without `nvidia-smi`, the first device is used, as before.
 
 ### Docs
-- GPU routes rewritten with measurements from Windows 11 on two RTX 4090s, 5 Dec 2026. `desklib` was about seven times faster on CUDA. The ONNX models gained little or nothing on DirectML, so the advice for them is to stay on the CPU. Install steps for a CUDA build of PyTorch, and why the npx route doesn't get one.
+- GPU routes rewritten with measurements from Windows 11 on two RTX 4090s, 5 Dec 2026. `desklib` was about fourteen times faster on CUDA: 158 ms against 2,312 ms for 64 sentences, both on PyTorch 2.14.1+cu130. The ONNX models gained little or nothing on DirectML, so the advice for them is to stay on the CPU. Install steps for a CUDA build of PyTorch, and why the npx route doesn't get one.
 - The README says what an MCP client sees when a call fails, and the Limits section lists which models have been run on a GPU.
 
 ### Tests
