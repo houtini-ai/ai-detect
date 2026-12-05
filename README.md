@@ -479,6 +479,12 @@ A detect, compare or batch call never waits for a download. If the model isn't o
 
 Claude relays the message, and asking again later returns the result. `get_model_status` gives the same progress for any model, and `prefetch` starts a download ahead of time. A failed download stays `failed`, with the reason in `error`, until it's asked for again.
 
+### When a call fails
+
+If a call can't be done, the reason comes back with it. A mistyped model name gets the list of real ones, a missing file gets the path it looked for, and a URL scan without Playwright gets the install commands. Claude can pass that straight on to you.
+
+Up to and including 2.0.1, that wasn't true with version 2 of the MCP Python SDK, which is what a fresh install gets. The SDK only passes an error's text through when the tool raises the SDK's own `ToolError`, and ai-detect didn't, so every failure reached Claude as `Error executing tool detect_ai_text` and nothing else. Not a great deal of help! The server now hands its own errors over as `ToolError`, and a genuine bug still goes to the log rather than the chat.
+
 ### Two processes
 
 The MCP server holds no models. Detection runs in a second process, the engine, which is the same local server `ai-detect serve` starts. The MCP server launches it, or reuses one already running on the default port if it's the same version. An engine it launched stops when the MCP server exits. I split them because the 1.0.0 server hung on every detect call on Windows. The split also lets the dashboard show what an MCP call is doing. The engine's log is `~/.ai-detect/engine.log`.
@@ -692,9 +698,21 @@ A failed item shows its error and the other rows still come back.
 
 ## GPU routes
 
-A plain install runs everything on the CPU, and for the default model that's quick enough that I wouldn't bother with a GPU. If you want one, the route depends on the model family. No model has been run on a GPU with ai-detect 2.0.0, so treat both routes as untested.
+A plain install runs everything on the CPU. For the default model that's absolutely fine, and having now measured it, I'd leave it there. The PyTorch models are a different story.
 
-**The ONNX models** (`gpttrace-150m`, `gpttrace-1b`, `light`). The `onnxruntime` build that pip installs has no GPU provider. You swap it for a GPU build, inside the virtual environment:
+I timed both model families on my own machine on 5 Dec 2026: Windows 11 with two RTX 4090s, which also run a vLLM server, so neither card is ever empty. Each run scored the same 64 sentences, about 800 words, and the figure is the middle of several runs once the model was loaded:
+
+| Model | Family | CPU | GPU |
+|---|---|---|---|
+| `gpttrace-150m` (the default) | ONNX | 248 ms | 205 ms on DirectML |
+| `light` | ONNX | 139 ms | 143 ms on DirectML |
+| `desklib` | PyTorch | 2,183 ms | 298 ms on CUDA |
+
+Between CPU and GPU, no score moved by more than 0.001. The `desklib` figures come from the PyTorch builds I had to hand: 2.15.0 (CPU build) for the CPU run, 2.10.0 with CUDA 13.0 for the GPU one.
+
+### The ONNX models: stay on the CPU
+
+The default model got 17% quicker on the GPU, and `light` actually got slightly slower. Both already score an article in a quarter of a second, and they're quantised models, which don't gain much from a GPU. So I wouldn't bother. If you'd like to try anyway, swap the ONNX Runtime build inside the virtual environment:
 
 ```bash
 pip uninstall -y onnxruntime
@@ -703,11 +721,35 @@ pip install --force-reinstall onnxruntime-directml   # Windows, DirectML
 pip install --force-reinstall onnxruntime-gpu        # NVIDIA CUDA
 ```
 
-It has to be a swap. The GPU builds can't sit beside the CPU build: with both installed, the CPU one wins. That's why the old `gpu-directml` extra installs nothing now. After the swap, a later `pip install .` may put the CPU build back.
-
-**The PyTorch models** (`desklib`, `tabularis`, `conpara`). These use CUDA when the installed PyTorch build has it and an NVIDIA GPU is present. On Windows, pip installs a CPU-only PyTorch even on a machine with NVIDIA cards, so you'd need a CUDA wheel from PyTorch's own index. On Linux, the default install (without the CPU-only option) already gets the CUDA build.
+It has to be a swap. The GPU builds can't sit beside the CPU build: with both installed, the CPU one wins. That's why the old `gpu-directml` extra installs nothing now. After the swap, a later `pip install .` may put the CPU build back. The DirectML figures above are from `onnxruntime-directml` 1.24.4; I haven't tried `onnxruntime-gpu`.
 
 If you pass `--device cuda` and there's no GPU provider, ai-detect prints the swap commands and carries on with the CPU.
+
+### The PyTorch models: worth it
+
+`desklib` went from a little over two seconds an article to under a third of a second, about seven times quicker. On one article you'd barely notice. Over a batch, or an ensemble with `desklib` and `conpara` in it, it adds up fast.
+
+What you need is a CUDA build of PyTorch, and on Windows you don't get one by default: pip and uv both install the CPU-only build from PyPI, NVIDIA card or not. The easiest fix I've found is uv's `--torch-backend auto`, which reads your graphics driver and picks the CUDA build to match. You'll need `uv` for this one. From the cloned folder, with the virtual environment made as in [Clone and pip on Windows](#clone-and-pip-on-windows):
+
+```powershell
+uv pip install --python .venv torch --torch-backend auto --reinstall-package torch
+```
+
+On my machine (NVIDIA driver 610.88) that picked `torch 2.14.1+cu130`, a 1.85 GB download. A later `uv sync` puts the CPU build back, so run it again after one. If you'd rather stick with pip, PyTorch's [install selector](https://pytorch.org/get-started/locally/) gives you the command for your CUDA version.
+
+On Linux, the default install (the one without the CPU-only option) already gets the CUDA build.
+
+### Which GPU it picks
+
+With more than one card, ai-detect uses the one with the most free memory rather than just the first. On my machine that matters: how much of each card the vLLM server is using changes with whatever it has loaded, and while I was testing this, one card went from nearly full to nearly empty.
+
+It reads that free memory from `nvidia-smi` instead of asking PyTorch, because asking PyTorch reserves a few hundred MB on every card it checks and keeps it until the process exits. (I checked. It does.) Where an LLM server shares the GPUs, that stray reservation on a card ai-detect never even uses can stop the server getting its memory back the next time it restarts.
+
+If no card has room for the model with about 1 GB to spare, it runs on the CPU and says so in the log. `AI_DETECT_DEVICE=cpu` keeps it off the GPU altogether, and `AI_DETECT_DEVICE=cuda` tries the GPU even when it looks too full. This all came in after 2.0.1.
+
+### On the npx route
+
+The npx launcher installs through `uv tool run`, which gets the CPU build of PyTorch and has no option to ask for a CUDA one. So with npx the PyTorch models run on the CPU, even though ai-detect would happily use your GPU. If you want the GPU for them, use a clone install and the command above.
 
 ## Privacy
 
@@ -731,7 +773,8 @@ The dashboard has no telemetry.
 - **No trained "mixed" class.** You get a word-share bar and an Uncertain band.
 - **Rewrite suggestions are rule-based.** Whole rewritten sentences would need a language model, and none is called.
 - **No DOCX, PDF or image input.** No plagiarism check, no writing history, no browser extension.
-- **Platforms.** Run on Windows 11 and on Debian 12 and Ubuntu 24.04. Not run: macOS, any ARM machine, any GPU. There's no Windows ARM64 PyTorch wheel on PyPI.
+- **Platforms.** Run on Windows 11 and on Debian 12 and Ubuntu 24.04. Not run: macOS or any ARM machine. There's no Windows ARM64 PyTorch wheel on PyPI.
+- **GPUs.** Only on Windows 11 with two RTX 4090s so far: `desklib` on CUDA, and `gpttrace-150m` and `light` on DirectML. `tabularis`, `conpara` and `gpttrace-1b` haven't been on a GPU yet, and nothing has on Linux.
 - **A multi-GB model download through an MCP client** wasn't run. A 126 MB one was.
 - **Download progress.** The first line of a progress bar can show a very large time estimate before any speed is known.
 
@@ -743,7 +786,7 @@ If you're coming from a hosted detector such as GPTZero, the trade is roughly th
 
 | Variable | Effect |
 |---|---|
-| `AI_DETECT_DEVICE` | `auto` (default), `cpu`, `cuda` |
+| `AI_DETECT_DEVICE` | `auto` (default), `cpu`, `cuda`. With `auto` the PyTorch models use the GPU with the most free memory, or the CPU if none has room; the ONNX models use the CPU unless a GPU build of ONNX Runtime is installed. See [GPU routes](#gpu-routes) |
 | `AI_DETECT_PORT` | First dashboard port to try (default 8765) |
 | `AI_DETECT_HOME` | Folder for history and the engine log (default `~/.ai-detect`) |
 | `AI_DETECT_HISTORY` | `off` keeps scans in memory only |

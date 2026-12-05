@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- **MCP errors arrived with no reason.** With version 2 of the MCP Python SDK, which `mcp>=1.10,<3` resolves to on a fresh install, a tool's error text reaches the client only when the tool raises the SDK's `ToolError`. ai-detect raised `ValueError`, `RuntimeError` and `OSError`, so every failure (an unknown model, a missing file, URL input without Playwright, a failed job) reached the client as `Error executing tool <name>` and nothing more. Those three are now re-raised as `ToolError` at the tool boundary, so the message gets through; anything else is still treated by the SDK as a crash and logged. Checked against SDK 2.3.0 and 1.10.1.
+
+### Changed
+- **The PyTorch models (`desklib`, `tabularis`, `conpara`) use the GPU with the most free memory**, not always the first. Free memory is read from `nvidia-smi` and matched to PyTorch's devices by UUID, because `torch.cuda.mem_get_info` creates a CUDA context on every device it is asked about and holds it for the life of the process (seen on two RTX 4090s: a context appeared on the card queried and nothing else). Under `--device auto`, a model that would not fit on even the emptiest GPU, with 1 GB to spare, runs on the CPU and says so in the log; `--device cuda` still tries the emptiest GPU. Without `nvidia-smi`, the first device is used, as before.
+
+### Docs
+- GPU routes rewritten with measurements from Windows 11 on two RTX 4090s, 5 Dec 2026. `desklib` was about seven times faster on CUDA. The ONNX models gained little or nothing on DirectML, so the advice for them is to stay on the CPU. Install steps for a CUDA build of PyTorch, and why the npx route doesn't get one.
+- The README says what an MCP client sees when a call fails, and the Limits section lists which models have been run on a GPU.
+
+### Tests
+- `tests/test_gpu_select.py`: the emptiest GPU is chosen, devices are matched by UUID rather than position, the CPU is used when a model fits on no GPU, `nvidia-smi` output is parsed, and `torch.cuda.mem_get_info` is never called.
+- `tests/test_mcp_stdio.py` read the SDK 1.x field `isError`, which SDK 2.x renamed `is_error`, so it failed on a fresh install. It now reads either, and checks that a failed call's reason reaches the client, not only that the call failed. That second check fails on the code before this fix.
+
 ## [2.0.1] - 2026-11-25
 
 A patch to 2.0.0. No change to the models, the scores, the CLI flags or the MCP tools.
