@@ -15,6 +15,7 @@ the CLI can print --help without loading PyTorch.
 
 import math
 import os
+import subprocess
 import sys
 import threading
 
@@ -58,19 +59,91 @@ def device_pref(device=None):
     return "cuda" if d == "gpu" else d
 
 
-def resolve_torch_device(pref=None):
-    """Pick a torch device. pref: 'auto' | 'cpu' | 'cuda' (or None -> env/auto)."""
+# Room a model needs on a GPU beyond its weights: activations for a batch of 8
+# at 512 tokens, the CUDA context itself and the allocator's slack.
+GPU_HEADROOM_MB = 1024
+
+
+def _gpu_free_mb():
+    """Free memory per NVIDIA GPU in MB, keyed by UUID (lower case, no "GPU-").
+
+    Read from nvidia-smi rather than torch.cuda.mem_get_info, because asking
+    torch creates a CUDA context on each device it is asked about -- a few
+    hundred MB each, held for the life of the process (checked 5 Dec 2026 on two
+    RTX 4090s: get_device_properties held no context, mem_get_info(1) did). On a
+    machine whose GPUs are shared with an LLM server, that stray reservation on
+    a card ai-detect never uses can stop the other server reclaiming its memory
+    when it restarts. Returns {} when nvidia-smi is missing or fails.
+    """
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=uuid,memory.free", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if out.returncode != 0:
+        return {}
+    free = {}
+    for line in out.stdout.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) != 2:
+            continue
+        try:
+            free[_uuid_key(parts[0])] = int(float(parts[1]))
+        except ValueError:
+            continue
+    return free
+
+
+def _uuid_key(uuid):
+    u = str(uuid).strip().lower()
+    return u[4:] if u.startswith("gpu-") else u
+
+
+def _emptiest_cuda(torch):
+    """(index, free MB) of the visible CUDA device with the most free memory, or
+    (None, None) when that can't be told without touching the devices. Devices
+    are matched to nvidia-smi by UUID, so CUDA_VISIBLE_DEVICES and torch's own
+    device order are respected."""
+    free = _gpu_free_mb()
+    if not free:
+        return None, None
+    best, best_mb = None, -1
+    for i in range(torch.cuda.device_count()):
+        mb = free.get(_uuid_key(getattr(torch.cuda.get_device_properties(i), "uuid", "")))
+        if mb is not None and mb > best_mb:
+            best, best_mb = i, mb
+    return (best, best_mb) if best is not None else (None, None)
+
+
+def resolve_torch_device(pref=None, need_mb=0):
+    """Pick a torch device. pref: 'auto' | 'cpu' | 'cuda' (or None -> env/auto).
+
+    With a GPU, the one with the most free memory is used, not always the first.
+    need_mb is the model's size: under 'auto', a model that would not fit (with
+    GPU_HEADROOM_MB to spare) on even the emptiest GPU runs on the CPU instead of
+    failing to load. An explicit 'cuda' still tries the emptiest GPU.
+    """
     import torch
 
     pref = device_pref(pref)
     if pref == "cpu":
         return torch.device("cpu")
-    if pref == "cuda":
-        if torch.cuda.is_available():
-            return torch.device("cuda")
-        _log("Requested GPU but no CUDA device is available — falling back to CPU.")
+    if not torch.cuda.is_available():
+        if pref == "cuda":
+            _log("Requested GPU but no CUDA device is available — falling back to CPU.")
         return torch.device("cpu")
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    index, free_mb = _emptiest_cuda(torch)
+    if index is None:  # no nvidia-smi view: the first device, as before
+        return torch.device("cuda")
+    want = need_mb + GPU_HEADROOM_MB
+    if need_mb and free_mb < want and pref != "cuda":
+        _log(f"The GPU with the most free memory (cuda:{index}) has {free_mb} MB free and "
+             f"this model needs about {want} MB, so it runs on the CPU. Set "
+             f"AI_DETECT_DEVICE=cuda to try the GPU anyway.")
+        return torch.device("cpu")
+    return torch.device(f"cuda:{index}")
 
 
 ONNX_GPU_PROVIDERS = ("DmlExecutionProvider", "CUDAExecutionProvider", "ROCMExecutionProvider")
@@ -181,7 +254,7 @@ class DesklibBackend(Backend):
                 sum_mask = torch.clamp(mask.sum(dim=1), min=1e-9)
                 return {"logits": self.classifier(sum_embeddings / sum_mask)}
 
-        self.device = resolve_torch_device(device)
+        self.device = resolve_torch_device(device, need_mb=spec.approx_mb)
         self.device_label = str(self.device)
         _log("Loading model...")
         self.tokenizer = AutoTokenizer.from_pretrained(spec.repo)
@@ -212,7 +285,7 @@ class HFSequenceClassifierBackend(Backend):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self._torch = torch
-        self.device = resolve_torch_device(device)
+        self.device = resolve_torch_device(device, need_mb=spec.approx_mb)
         self.device_label = str(self.device)
         _log("Loading model...")
         kwargs = {"subfolder": spec.subfolder} if spec.subfolder else {}
@@ -301,7 +374,7 @@ class ConParaBackend(Backend):
         from ._vendor.conpara_unicode import unicode_normalize
         self._normalize = lambda t: " ".join(unicode_normalize(str(t)).split())
         self._torch = torch
-        self.device = resolve_torch_device(device)
+        self.device = resolve_torch_device(device, need_mb=spec.approx_mb)
         self.device_label = str(self.device)
         _log("Loading model...")
 
