@@ -89,7 +89,7 @@ pip install .
 ai-detect --version
 ```
 
-That prints `ai-detect 2.0.1`. The install takes a bit over a minute and the virtual environment comes to 938 MB. It works from a user folder with a space in its name.
+That prints `ai-detect 2.1.0`. The install takes a bit over a minute and the virtual environment comes to 938 MB. It works from a user folder with a space in its name.
 
 ### Clone and pip on Linux
 
@@ -746,7 +746,7 @@ With more than one card, ai-detect uses the one with the most free memory rather
 
 It reads that free memory from `nvidia-smi` instead of asking PyTorch, because asking PyTorch reserves a few hundred MB on every card it checks and keeps it until the process exits. (I checked. It does.) Where an LLM server shares the GPUs, that stray reservation on a card ai-detect never even uses can stop the server getting its memory back the next time it restarts.
 
-If no card has room for the model with about 1 GB to spare, it runs on the CPU and says so in the log. `AI_DETECT_DEVICE=cpu` keeps it off the GPU altogether, and `AI_DETECT_DEVICE=cuda` tries the GPU even when it looks too full. This all came in after 2.0.1.
+If no card has room for the model with about 1 GB to spare, it runs on the CPU and says so in the log. `AI_DETECT_DEVICE=cpu` keeps it off the GPU altogether, and `AI_DETECT_DEVICE=cuda` tries the GPU even when it looks too full. This all came in with 2.1.0.
 
 ### On the npx route
 
@@ -780,7 +780,7 @@ The dashboard has no telemetry.
 
 If you're coming from a hosted detector such as GPTZero, the trade is roughly this. You keep your text on your own machine, you can run several detectors side by side, and you get the pattern findings and the structure and visual tells. You give up a trained mixed-authorship class, paraphrase resistance, plagiarism checks, DOCX and PDF input, and published accuracy benchmarks for the product as a whole. [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md) has the feature-by-feature table with its sources.
 
-**Coming from 1.0.0?** Four things affect an existing install. The default model changed from `desklib` to `gpttrace-150m`. The Python floor rose from 3.9 to 3.11. The MCP server now runs detection in a second process. And `get_model_status` gained states it didn't have before. An install that used the `[gpu-directml]` extra also loses its GPU provider until you do the swap in [GPU routes](#gpu-routes). The CLI flags and the five original MCP tool names and parameters are unchanged, and so are the result keys, with one exception since 2.0.1: findings and tells no longer carry a `suggestion` key (see [Sentence patterns](#sentence-patterns)). The rest is in [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
+**Coming from 1.0.0?** Four things affect an existing install. The default model changed from `desklib` to `gpttrace-150m`. The Python floor rose from 3.9 to 3.11. The MCP server now runs detection in a second process. And `get_model_status` gained states it didn't have before. An install that used the `[gpu-directml]` extra also loses its GPU provider until you do the swap in [GPU routes](#gpu-routes). The CLI flags and the five original MCP tool names and parameters are unchanged, and so are the result keys, with one exception since 2.1.0: findings and tells no longer carry a `suggestion` key (see [Sentence patterns](#sentence-patterns)). The rest is in [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
 
 ## Environment variables
 

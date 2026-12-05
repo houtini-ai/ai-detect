@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.0] - 2026-12-05
+
+Fix suggestions are gone: ai-detect highlights machine-style writing and names the pattern, and no longer tells you how to rewrite it ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). That removes a key from the MCP result, hence the minor version. Also: MCP errors reach the client again under SDK 2.x, and the PyTorch models pick the GPU with the most free memory.
 
 ### Removed
 - **Fix suggestions, everywhere** ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). ai-detect highlights machine-style writing; it no longer tells you how to rewrite it. Sentence-pattern findings are now `{pattern, match, start, end}`, and structure, style and visual tells have no `suggestion` key. The CLI drops its `->` advice lines and the `: try ...` after each pattern; the CSV export's `suggestions` column is now `matches` (the matched words); the HTML report's tells table shows Detail in place of Suggestion. **This changes the MCP result shape**: a client that read `suggestion` from `flagged_sentences[].diagnostics` or `structure_and_style.tells` will find it missing.
