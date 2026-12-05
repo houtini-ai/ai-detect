@@ -4,11 +4,11 @@ Pattern diagnostics and text metrics — pure Python, no ML dependencies.
 These heuristics explain *why* a neural detector flags a sentence. They are
 derived from 70+ paired sentence tests against desklib/ai-text-detector-v1.01
 (the 1.0.0 detection patterns write-up, since removed). They do not decide the
-AI/Human label — the model does that — they annotate sentences with
-human-readable reasons and concrete rewrite suggestions.
+AI/Human label — the model does that — they name the patterns behind a
+flagged sentence. They describe; they do not suggest rewrites.
 
-Each finding is ``{pattern, match, suggestion, start, end}``; ``start``/``end``
-are character offsets into the sentence, for highlighting.
+Each finding is ``{pattern, match, start, end}``; ``start``/``end`` are
+character offsets into the sentence, for highlighting.
 """
 
 import math
@@ -21,48 +21,14 @@ from .text import sent_tokenize  # noqa: F401  (re-exported: the old public home
 # (the 1.0.0 detection patterns write-up, since removed)
 # ---------------------------------------------------------------------------
 
-CONTRACTION_MAP = {
-    "is not": "isn't", "are not": "aren't", "was not": "wasn't",
-    "has not": "hasn't", "have not": "haven't", "had not": "hadn't",
-    "does not": "doesn't", "do not": "don't", "did not": "didn't",
-    "will not": "won't", "would not": "wouldn't", "could not": "couldn't",
-    "should not": "shouldn't", "cannot": "can't", "can not": "can't",
-    "it is": "it's", "that is": "that's", "there is": "there's",
-    "it has": "it's", "that has": "that's",
-    "they have": "they've", "we have": "we've", "you have": "you've",
-    "they are": "they're", "we are": "we're", "you are": "you're",
-}
-# "has"/"have" only contract when they are auxiliaries ("it has been", "we have
-# seen"), never when they mean "own" ("it has three ports").
-_AUXILIARY_ONLY = {"it has", "that has", "they have", "we have", "you have"}
-_PARTICIPLE = (r"(?:been|got|gotten|become|gone|done|made|taken|seen|had|shown|grown|"
-               r"known|given|come|built|found|kept|left|lost|put|run|set|told|"
-               r"(?:already|just|never|always|also|now|since|long|recently)\s+\w+|\w+ed)")
-
-# base form -> suggestion. Every inflection (provide/provides/provided/providing)
-# and both -ize and -ise spellings are matched.
-FORMAL_VERBS = {
-    "provide": "try 'gives you' or 'has'",
-    "offer": "try 'has' or 'comes with'",
-    "deliver": "try 'gives you' or just describe what it does",
-    "encompass": "try 'covers' or 'includes'",
-    "feature": "try 'has' or 'comes with'",
-    "utilize": "try 'uses'",
-    "represent": "try 'is' or rephrase",
-    "demonstrate": "try 'shows'",
-    "ensure": "try 'makes sure' or rephrase",
-    "facilitate": "try 'makes it easy to' or 'helps'",
-    "enable": "try 'lets you' or 'means you can'",
-    "comprise": "try 'includes' or 'is made up of'",
-    "implement": "try 'uses' or 'adds'",
-    "incorporate": "try 'includes' or 'has'",
-    "address": "try 'fixes' or 'deals with'",
-    "achieve": "try 'gets' or 'hits'",
-    "maintain": "try 'keeps'",
-    "enhance": "try 'improves' or 'makes better'",
-    "optimize": "try 'improves' or 'tweaks'",
-    "operate": "try 'runs' or 'works'",
-}
+# Base forms. Every inflection (provide/provides/provided/providing) and both
+# -ize and -ise spellings are matched.
+FORMAL_VERBS = (
+    "provide", "offer", "deliver", "encompass", "feature", "utilize",
+    "represent", "demonstrate", "ensure", "facilitate", "enable", "comprise",
+    "implement", "incorporate", "address", "achieve", "maintain", "enhance",
+    "optimize", "operate",
+)
 # These are just as often nouns ("new features", "email addresses", "special
 # offers"). Only count them as verbs when the words either side say so.
 _NOUN_OR_VERB = {"feature", "address", "offer"}
@@ -76,26 +42,26 @@ _VERB_CUE_AFTER = (r"(?:a|an|the|this|that|these|those|its|their|our|your|his|he
 
 # Matched at start of sentence (case-insensitive)
 FORMAL_TRANSITIONS = [
-    ("Additionally", "cut it, or use 'And' / 'Plus'"),
-    ("Furthermore", "cut it, or use 'And' / 'On top of that'"),
-    ("Moreover", "cut it, or use 'And' / 'Also'"),
-    ("In conclusion", "cut it, or use 'Look' / 'Bottom line'"),
-    ("Consequently", "try 'So' or just state the result"),
-    ("Nevertheless", "try 'Still' or 'That said'"),
-    ("Nonetheless", "try 'Still' or 'Even so'"),
-    ("Subsequently", "try 'Then' or 'After that'"),
-    ("Conversely", "try 'On the other hand' or rephrase"),
-    ("In terms of", "cut it — just name the thing"),
+    "Additionally",
+    "Furthermore",
+    "Moreover",
+    "In conclusion",
+    "Consequently",
+    "Nevertheless",
+    "Nonetheless",
+    "Subsequently",
+    "Conversely",
+    "In terms of",
 ]
 
 # Matched anywhere (case-insensitive, whole phrase)
 FORMAL_TRANSITION_PHRASES = [
-    ("It's important to note that", "cut it — just state the fact"),
-    ("It's worth noting that", "cut it — just state the fact"),
-    ("It is important to note", "cut it — just state the fact"),
-    ("It is worth noting", "cut it — just state the fact"),
-    ("This represents a significant", "rephrase — e.g. 'This is a big'"),
-    ("This represents a major", "rephrase — e.g. 'This is a big'"),
+    "It's important to note that",
+    "It's worth noting that",
+    "It is important to note",
+    "It is worth noting",
+    "This represents a significant",
+    "This represents a major",
 ]
 
 AI_SLOP = [
@@ -108,27 +74,27 @@ AI_SLOP = [
 ]
 
 VAGUE_ABSTRACTIONS = [
-    ("several leading", "name them"),
-    ("a wide range of", "name the range or drop it"),
-    ("a range of", "name the range or drop it"),
-    ("a variety of", "be specific"),
-    ("a number of", "say how many, or name them"),
-    ("various", "be specific — what exactly?"),
-    ("numerous", "say how many, or name them"),
-    ("multiple", "say how many, or name them"),
+    "several leading",
+    "a wide range of",
+    "a range of",
+    "a variety of",
+    "a number of",
+    "various",
+    "numerous",
+    "multiple",
 ]
 
-FLAGGY_ADVERBS = {
-    "noticeably": "try 'definitely' or cut it",
-    "significantly": "try 'a lot' or 'massively' or cut it",
-    "comprehensively": "try 'fully' or cut it",
-    "effectively": "often filler — cut it or say what it actually does",
-    "particularly": "often filler — try 'especially' or cut it",
-    "fundamentally": "often filler — cut it or say how",
-    "substantially": "try 'a lot' or 'way more'",
-    "predominantly": "try 'mostly'",
-    "inherently": "often filler — cut it or explain why",
-}
+FLAGGY_ADVERBS = [
+    "noticeably",
+    "significantly",
+    "comprehensively",
+    "effectively",
+    "particularly",
+    "fundamentally",
+    "substantially",
+    "predominantly",
+    "inherently",
+]
 
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
 
@@ -150,15 +116,8 @@ _FORMAL_VERB_RX = {
     for base in FORMAL_VERBS
 }
 _SLOP_RX = [(w, re.compile(r"\b" + _inflected(w) + r"\b", re.IGNORECASE)) for w in AI_SLOP]
-_CONTRACTION_RX = {
-    phrase: re.compile(
-        r"\b" + re.escape(phrase) + r"\b"
-        + (r"(?=\s+" + _PARTICIPLE + r"\b)" if phrase in _AUXILIARY_ONLY else ""),
-        re.IGNORECASE)
-    for phrase in CONTRACTION_MAP
-}
-_VAGUE_RX = [(p, s, re.compile(r"\b" + re.escape(p) + r"\b", re.IGNORECASE))
-             for p, s in VAGUE_ABSTRACTIONS]
+_VAGUE_RX = [(p, re.compile(r"\b" + re.escape(p) + r"\b", re.IGNORECASE))
+             for p in VAGUE_ABSTRACTIONS]
 _ADVERB_RX = {a: re.compile(r"\b" + a + r"\b", re.IGNORECASE) for a in FLAGGY_ADVERBS}
 _FOR_WHO_RX = re.compile(r"^For\s+\w+[\w\s]*?\s+who\s+")
 _NOUN_BEFORE_RX = re.compile(r"\b" + _NOUN_CUE_BEFORE + r"\s+$", re.IGNORECASE)
@@ -176,67 +135,59 @@ def _is_verb_use(text, match):
 def diagnose_sentence(text):
     """Check a sentence for patterns that tend to trigger AI detection.
 
-    Returns a list of {pattern, match, suggestion, start, end} findings.
+    Returns a list of {pattern, match, start, end} findings.
     """
     findings = []
     text = text.translate(_APOSTROPHES)  # same length, so offsets still hold
     lower = text.lower()
 
-    def add(pattern, match, suggestion, start, end):
-        findings.append({"pattern": pattern, "match": match, "suggestion": suggestion,
-                         "start": start, "end": end})
+    def add(pattern, match, start, end):
+        findings.append({"pattern": pattern, "match": match, "start": start, "end": end})
 
-    # 1. Missing contractions
-    for phrase, contraction in CONTRACTION_MAP.items():
-        m = _CONTRACTION_RX[phrase].search(text)
-        if m:
-            add("missing_contraction", phrase, f"use '{contraction}'", m.start(), m.end())
-
-    # 2. Formal verbs, any inflection
-    for base, suggestion in FORMAL_VERBS.items():
+    # 1. Formal verbs, any inflection
+    for base in FORMAL_VERBS:
         for m in _FORMAL_VERB_RX[base].finditer(text):
             if base in _NOUN_OR_VERB and not _is_verb_use(text, m):
                 continue
-            add("formal_verb", m.group(0).lower(), suggestion, m.start(), m.end())
+            add("formal_verb", m.group(0).lower(), m.start(), m.end())
             break
 
-    # 3. Formal transitions at start of sentence
-    for transition, suggestion in FORMAL_TRANSITIONS:
+    # 2. Formal transitions at start of sentence
+    for transition in FORMAL_TRANSITIONS:
         if lower.startswith(transition.lower()):
-            add("formal_transition", transition, suggestion, 0, len(transition))
+            add("formal_transition", transition, 0, len(transition))
             break  # only one start-of-sentence match
 
-    # 4. Formal transition phrases anywhere
-    for phrase, suggestion in FORMAL_TRANSITION_PHRASES:
+    # 3. Formal transition phrases anywhere
+    for phrase in FORMAL_TRANSITION_PHRASES:
         at = lower.find(phrase.lower())
         if at >= 0:
-            add("formal_transition", phrase, suggestion, at, at + len(phrase))
+            add("formal_transition", phrase, at, at + len(phrase))
 
-    # 5. "For X who Y" AI frame
+    # 4. "For X who Y" AI frame
     m = _FOR_WHO_RX.match(text)
     if m:
-        add("ai_frame", "For [X] who [Y]", "try 'If you...' or a direct statement",
-            m.start(), m.end())
+        add("ai_frame", "For [X] who [Y]", m.start(), m.end())
 
-    # 6. AI slop words, any inflection
+    # 5. AI slop words, any inflection
     for _word, rx in _SLOP_RX:
         m = rx.search(text)
         if m:
-            add("ai_slop", m.group(0).lower(), "replace with plain English", m.start(), m.end())
+            add("ai_slop", m.group(0).lower(), m.start(), m.end())
 
-    # 7. Vague abstractions (longest phrase wins: "a wide range of" not also "a range of")
+    # 6. Vague abstractions (longest phrase wins: "a wide range of" not also "a range of")
     taken = []
-    for phrase, suggestion, rx in _VAGUE_RX:
+    for phrase, rx in _VAGUE_RX:
         m = rx.search(text)
         if m and not any(s <= m.start() < e for s, e in taken):
             taken.append((m.start(), m.end()))
-            add("vague_abstraction", phrase, suggestion, m.start(), m.end())
+            add("vague_abstraction", phrase, m.start(), m.end())
 
-    # 8. Flaggy adverbs
-    for adverb, suggestion in FLAGGY_ADVERBS.items():
+    # 7. Flaggy adverbs
+    for adverb in FLAGGY_ADVERBS:
         m = _ADVERB_RX[adverb].search(text)
         if m:
-            add("flaggy_adverb", adverb, suggestion, m.start(), m.end())
+            add("flaggy_adverb", adverb, m.start(), m.end())
 
     return findings
 

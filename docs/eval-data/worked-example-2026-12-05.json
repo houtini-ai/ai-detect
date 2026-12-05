@@ -1,0 +1,267 @@
+{
+ "what": "What ai-detect reported for one web page on one day. A demonstration of the tool, not a finding about the page or whoever wrote it. No page text is kept here.",
+ "url": "https://theaiengineer.substack.com/p/how-deepseek-distilled-r1",
+ "date": "2026-12-05",
+ "device": "cpu",
+ "version": "2.0.1",
+ "default_model": "gpttrace-150m",
+ "single": {
+  "scan_id": "20261205-193842-4d9da3",
+  "created": "2026-12-05T19:38:42",
+  "models": [
+   "gpttrace-150m"
+  ],
+  "words": 2064,
+  "sentences_scored": 151,
+  "passages": 17,
+  "assessment": {
+   "label": "Likely human",
+   "ai_pct": 4.7,
+   "confidence": "high",
+   "notes": [],
+   "breakdown": {
+    "ai": 2,
+    "uncertain": 10,
+    "human": 89
+   }
+  },
+  "document_ai_pct_raw_or_ensemble": 6.0,
+  "mean_sentence_pct_raw_or_ensemble": 63.0,
+  "sentences_over_half": 99,
+  "operating_point": {
+   "flagged_sentences": 9,
+   "flagged_passages": 2,
+   "calibrated_document_pct": 4.7,
+   "target_fpr": 0.05
+  },
+  "per_model": null,
+  "ensemble": null,
+  "structure_tells": [
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   }
+  ],
+  "visual_tells": [],
+  "perplexity": null,
+  "page": {
+   "page": {
+    "width": 1366,
+    "height": 12113,
+    "viewport": [
+     1366,
+     900
+    ]
+   },
+   "clipped_at": null
+  }
+ },
+ "ensemble": {
+  "scan_id": "20261205-194008-420b6d",
+  "created": "2026-12-05T19:40:08",
+  "models": [
+   "gpttrace-150m",
+   "desklib",
+   "gpttrace-1b",
+   "tabularis",
+   "light"
+  ],
+  "words": 2064,
+  "sentences_scored": 151,
+  "passages": 17,
+  "assessment": {
+   "label": "Likely human",
+   "ai_pct": 13.4,
+   "confidence": "high",
+   "notes": [
+    "All 5 models agree."
+   ],
+   "breakdown": {
+    "ai": 0,
+    "uncertain": 8,
+    "human": 92
+   }
+  },
+  "document_ai_pct_raw_or_ensemble": 13.4,
+  "mean_sentence_pct_raw_or_ensemble": 23.2,
+  "sentences_over_half": 1,
+  "operating_point": {
+   "flagged_sentences": 1,
+   "flagged_passages": 1,
+   "calibrated_document_pct": 13.4,
+   "target_fpr": 0.05
+  },
+  "per_model": {
+   "gpttrace-150m": {
+    "model_ai_pct": 63.0,
+    "ai_count_raw": 99,
+    "document_ai_pct": 6.0,
+    "document_flag": false,
+    "flagged_sentences": 9
+   },
+   "desklib": {
+    "model_ai_pct": 51.7,
+    "ai_count_raw": 74,
+    "document_ai_pct": 4.6,
+    "document_flag": false,
+    "flagged_sentences": 3
+   },
+   "gpttrace-1b": {
+    "model_ai_pct": 66.4,
+    "ai_count_raw": 100,
+    "document_ai_pct": 89.4,
+    "document_flag": false,
+    "flagged_sentences": 21
+   },
+   "tabularis": {
+    "model_ai_pct": 61.0,
+    "ai_count_raw": 100,
+    "document_ai_pct": 0.8,
+    "document_flag": false,
+    "flagged_sentences": 9
+   },
+   "light": {
+    "model_ai_pct": 64.9,
+    "ai_count_raw": 109,
+    "document_ai_pct": 9.6,
+    "document_flag": false,
+    "flagged_sentences": 0
+   }
+  },
+  "ensemble": {
+   "method": "mean calibrated probability",
+   "n": 5,
+   "document_agreement": 0,
+   "note": "ai_prob is the mean of each model's calibrated probability. 'scores' holds each model's raw probability; 'flags' says which models are over their own threshold."
+  },
+  "structure_tells": [
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "stock_vocabulary",
+    "label": "Stock vocabulary",
+    "severity": "medium"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   },
+   {
+    "id": "title_case_heading",
+    "label": "Title Case Heading",
+    "severity": "low"
+   }
+  ],
+  "visual_tells": [],
+  "perplexity": {
+   "model": "openai-community/gpt2",
+   "document": 237.9,
+   "mean": 352.5,
+   "burstiness": 321.0,
+   "burstiness_cv": 0.91,
+   "sentences_scored": 151,
+   "note": "GPT-2 perplexity: how predictable each sentence is to a small 2019 language model. Lower is more predictable. Burstiness is the spread across sentences. A readout, not a verdict."
+  },
+  "page": {
+   "page": {
+    "width": 1366,
+    "height": 12113,
+    "viewport": [
+     1366,
+     900
+    ]
+   },
+   "clipped_at": null
+  }
+ }
+}

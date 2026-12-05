@@ -88,7 +88,7 @@ def test_keyboard_enter_on_sentence(scanned):
 
 
 def test_side_tabs_all_render(scanned):
-    for p in ("sentence", "tells", "rewrite", "models", "signals"):
+    for p in ("sentence", "flagged", "tells", "models", "signals"):
         scanned.click(f'.side [role="tab"][data-p="{p}"]')
         assert scanned.inner_text("#panel")
         assert scanned.get_attribute(f'.side [role="tab"][data-p="{p}"]', "aria-selected") == "true"
@@ -106,9 +106,11 @@ def test_view_switch_text_and_table(scanned):
     assert unexpected(scanned) == []
 
 
-def test_rewrite_tab_lists_suggestions(scanned):
-    scanned.click('.side [role="tab"][data-p="rewrite"]')
-    assert scanned.locator(".card .fix").count() >= 1
+def test_flagged_tab_lists_sentences_without_fixes(scanned):
+    scanned.click('.side [role="tab"][data-p="flagged"]')
+    assert scanned.locator("#panel .card.click").count() >= 1
+    assert scanned.locator("#panel .fix").count() == 0
+    assert 'data-p="rewrite"' not in scanned.content()
     assert unexpected(scanned) == []
 
 

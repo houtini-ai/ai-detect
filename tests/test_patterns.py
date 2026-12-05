@@ -26,12 +26,15 @@ def _patterns(text):
     return {f["pattern"] for f in diagnose_sentence(text)}
 
 
-def test_missing_contraction_flagged():
-    assert "missing_contraction" in _patterns("It is not the cheapest option.")
+def test_no_contraction_pattern():
+    # Dropped in issue #2: plenty of people write "it is", and the pattern
+    # only ever existed to suggest a rewrite.
+    assert _patterns("It is not the cheapest option.") == set()
 
 
-def test_contraction_passes_clean():
-    assert "missing_contraction" not in _patterns("It isn't the cheapest option.")
+def test_findings_describe_and_do_not_suggest():
+    for f in diagnose_sentence("Additionally, it provides a robust, wide range of tools."):
+        assert set(f) == {"pattern", "match", "start", "end"}
 
 
 def test_formal_verb_flagged():

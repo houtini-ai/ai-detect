@@ -40,6 +40,12 @@ def run(command, limit=60):
     return f"```\n$ {command}\n{body}\n```\nExit code {r.returncode}."
 
 
+def _field(obj, snake, camel):
+    """MCP SDK 2.x renamed the camelCase fields (input_schema, is_error, ...)."""
+    value = getattr(obj, snake, None)
+    return value if value is not None else getattr(obj, camel, None)
+
+
 async def mcp_facts():
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -51,7 +57,7 @@ async def mcp_facts():
 
             async def call(name, args):
                 res = await s.call_tool(name, args)
-                sc = getattr(res, "structuredContent", None)
+                sc = _field(res, "structured_content", "structuredContent")
                 return (sc.get("result", sc) if sc else json.loads(res.content[0].text))
 
             detect = await call("detect_ai_text", {
@@ -80,12 +86,13 @@ def tools_section():
            "server's `tools/list` answer.", "",
            "| Tool | Parameters (default) | Read-only | May start a download |", "|---|---|---|---|"]
     for t in sorted(tools, key=lambda t: t.name):
-        props = t.inputSchema.get("properties", {})
-        required = set(t.inputSchema.get("required", []))
+        schema = _field(t, "input_schema", "inputSchema") or {}
+        props = schema.get("properties", {})
+        required = set(schema.get("required", []))
         params = ", ".join(
             f"`{name}`" + ("" if name in required else f" (`{json.dumps(p.get('default'))}`)")
             for name, p in props.items()) or "none"
-        ro = getattr(t.annotations, "readOnlyHint", None) if t.annotations else None
+        ro = _field(t.annotations, "read_only_hint", "readOnlyHint") if t.annotations else None
         description = " ".join((t.description or "").split())  # a docstring wraps anywhere
         dl = "yes" if "download" in description.lower() and "Never triggers" not in description else "no"
         if t.name == "prefetch":
@@ -145,7 +152,7 @@ def screenshots_section():
         "result-ensemble": "Result of a five-model ensemble scan of the same page: the verdict, the text shaded by the combined calibrated score, and five models' scores for one sentence",
         "ensemble-sentences-table": "Sentence table with one calibrated column per model, agreement dots and the combined score",
         "tells-panel": "Structure and style tells; the selected tell is highlighted in the text",
-        "rewrite-panel": "Rewrite view: flagged sentences with their suggestions",
+        "flagged-panel": "Flagged tab: every flagged sentence with the patterns it matched",
         "models-panel": "Models tab: each model's facts and its view of the document",
         "signals-perplexity": "Signals tab: sentence-length variation, GPT-2 perplexity and burstiness, passages",
         "compare": "Before/after compare (the two bundled example files)",

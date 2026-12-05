@@ -6,7 +6,7 @@ Related documents: `docs/MODEL-EVAL-2026-11.md` (measurements and which model to
 
 ## 1. What it is
 
-A local AI-text detector. It scores writing with open detector models that run on the user's own machine, per sentence and per document, explains flagged sentences with pattern findings and rewrite suggestions, and reports page-level "structure and style" tells as a separate signal. It has three front ends over one engine: a command-line tool, an MCP server, and a web UI served on 127.0.0.1. MIT licensed. Text, files and fetched pages are never sent anywhere. The only network traffic is: model downloads from Hugging Face, the one page a URL scan is asked to fetch, and (only if the user turns it on and gives an address) a vision endpoint.
+A local AI-text detector. It scores writing with open detector models that run on the user's own machine, per sentence and per document, explains flagged sentences with the patterns they matched (it describes, it does not suggest rewrites), and reports page-level "structure and style" tells as a separate signal. It has three front ends over one engine: a command-line tool, an MCP server, and a web UI served on 127.0.0.1. MIT licensed. Text, files and fetched pages are never sent anywhere. The only network traffic is: model downloads from Hugging Face, the one page a URL scan is asked to fetch, and (only if the user turns it on and gives an address) a vision endpoint.
 
 ## 2. Install, exactly as it works today
 
@@ -106,7 +106,7 @@ Errors exit non-zero with one line:
 
 Top-level keys: `sentences`, `model_ai_pct`, `ai_count`, `human_count`, `skipped_count`, `total`, `model`, `text_metrics`, `pattern_totals` (these nine are unchanged from 1.0.0), plus `models`, `flagged_pattern_totals`, `document_ai_pct`, `passages`, `words`, `blocks`, `operating_point`, `assessment`, `tells`, `perplexity`, `source`, `model_info`, and for an ensemble `per_model` and `ensemble`; for a URL, `page`.
 
-Each sentence: `index`, `block`, `kind`, `sentence`, `label` (`AI`, `Human`, `Skipped`), `confidence`, `ai_prob`, `human_prob`, `diagnostics` (each `pattern`, `match`, `suggestion`, `start`, `end`), `scores` (raw probability per model), `calibrated` (per model), `calibrated_prob`, `flags` (per model), `agreement`, `why`, and `perplexity` when requested.
+Each sentence: `index`, `block`, `kind`, `sentence`, `label` (`AI`, `Human`, `Skipped`), `confidence`, `ai_prob`, `human_prob`, `diagnostics` (each `pattern`, `match`, `start`, `end`), `scores` (raw probability per model), `calibrated` (per model), `calibrated_prob`, `flags` (per model), `agreement`, `why`, and `perplexity` when requested.
 
 - With one model, `ai_prob` and `label` are the model's raw probability and the 0.5 cut-off, as in 1.0.0. `calibrated_prob` is the same sentence read at the model's 5%-false-positive operating point.
 - With several models, `ai_prob` is the ensemble's calibrated mean and `model` is `"ensemble"`.
@@ -186,7 +186,7 @@ Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, 
 | Page | What it does |
 |---|---|
 | **Scan** | Text box (paste, or drop a `.txt`/`.md`/`.html` file on it), URL box, file picker. Model picker: one model or up to five (a sixth tick is refused); shows size, RAID rank and download state. Options: perplexity; load models one at a time. Progress: per-model download bars, then per-model loading/scoring |
-| **Result** (`#/scan/<id>`) | Verdict first: label, calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences shaded amber to red by calibrated score, with an underline that changes by band; pattern matches underlined), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, rewrite suggestions), **Tells** (click one to highlight its blocks or its region), **Rewrite** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with its suggestions), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
+| **Result** (`#/scan/<id>`) | Verdict first: label, calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences shaded amber to red by calibrated score, with an underline that changes by band; pattern matches underlined), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, the patterns it matched), **Tells** (click one to highlight its blocks or its region), **Flagged** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with the patterns it matched), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
 | **Compare** | Two boxes (text or one URL each). Shows both verdicts side by side and a table: verdict, calibrated document score, sentences flagged at the operating point, then (one model only, labelled raw) the raw document score, raw mean sentence score and sentences over 50%, then pattern hits and tells, each with before, after, change |
 | **Batch** | One URL or file path per line and/or several dropped files. Rows appear as they finish; failed items show the error. CSV summary download |
 | **History** | Every scan made through the dashboard or the MCP server, newest first (command-line scans are not saved); click to reopen. The Document column is the calibrated document score, as on the result page. A switch turns saving to disk off; Clear history deletes all |
@@ -210,9 +210,9 @@ History is stored as JSON (plus a JPEG for URL scans) in `~/.ai-detect/history`,
 
 All of these are reported next to the model scores and are never mixed into them.
 
-**Sentence patterns** (`ai_detect/patterns.py`): `missing_contraction`, `formal_verb` (20 verbs, every inflection, -ise and -ize), `formal_transition`, `ai_frame` ("For X who Y"), `ai_slop` (27 words), `vague_abstraction`, `flaggy_adverb`. Each finding has the matched text, a suggestion and character offsets. Also the sentence-length metric (`text_metrics`: mean, standard deviation, coefficient of variation).
+**Sentence patterns** (`ai_detect/patterns.py`): `formal_verb` (20 verbs, every inflection, -ise and -ize), `formal_transition`, `ai_frame` ("For X who Y"), `ai_slop` (27 words), `vague_abstraction`, `flaggy_adverb`. Each finding has the pattern name, the matched text and character offsets. No finding suggests a rewrite (issue #2); `missing_contraction` was removed in the same change. Also the sentence-length metric (`text_metrics`: mean, standard deviation, coefficient of variation).
 
-**Structure and style tells** (`ai_detect/tells.py`), each with its location, an example quoted from the text, a suggestion and a severity:
+**Structure and style tells** (`ai_detect/tells.py`), each with its location, an example quoted from the text, a severity and sometimes a detail line:
 
 | Family | Tells |
 |---|---|
@@ -296,7 +296,6 @@ Sources: https://gptzero.me/technology and https://gptzero.me/news/how-ai-detect
 | Explains which parts drove the result | Yes (Advanced Scan) | Per-sentence reasons, patterns, tells | matches |
 | Several detectors side by side | Not offered; its article advises cross-checking tools | Up to five, with agreement | exceeds |
 | AI vocabulary flags | Yes, premium | Yes (slop and stock-vocabulary lists) | matches |
-| Rewrite suggestions | Not described on those pages | Yes, per pattern | exceeds |
 | Structure, layout and visual tells | Not described | Yes | exceeds |
 | Perplexity and burstiness | Its original method; now one part of a larger system | Optional GPT-2 readout, no verdict | partial |
 | Paraphrase and homoglyph resistance | Yes (Paraphraser Shield) | Only what each open model has; homoglyph normalisation for three models | lacks |

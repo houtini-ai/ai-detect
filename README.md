@@ -6,11 +6,11 @@
 
 I built ai-detect because I wanted to see, sentence by sentence, what AI detectors react to in my own published work. I didn't want to paste that work into somebody else's website to find out. So it runs open detector models locally, and the text you scan never leaves your machine.
 
-You get a verdict for the whole document, a score for every sentence, plain reasons and rewrite suggestions for the flagged ones, and a separate list of page-level "structure and style" tells. There are three ways in: a command-line tool, an MCP server for Claude, and a web dashboard on 127.0.0.1. MIT licensed.
+You get a verdict for the whole document, a score for every sentence, the patterns behind the flagged ones, and a separate list of page-level "structure and style" tells. There are three ways in: a command-line tool, an MCP server for Claude, and a web dashboard on 127.0.0.1. MIT licensed.
 
-![A result page in the dashboard: the verdict "Likely human", a document score of 13.7% with high confidence, 1 of 151 sentences flagged, the note "All 5 models agree.", the scanned text shaded by score, and a side panel with five models' scores for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-ensemble-light.png)
+![A result page in the dashboard: the verdict "Likely human", a document score of 13.4% with high confidence, 1 of 151 sentences flagged, the note "All 5 models agree.", the scanned text shaded by score, and a side panel with five models' scores for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-ensemble-light.png)
 
-That's a five-model scan of one web page, made on 25 Nov 2026. It shows what the tool reported for that page on that day. It's a demonstration of the tool, and it isn't a finding about the article or whoever wrote it.
+That's a five-model scan of one web page, made on 5 Dec 2026. It shows what the tool reported for that page on that day. It's a demonstration of the tool, and it isn't a finding about the article or whoever wrote it.
 
 ## The one thing to know
 
@@ -195,7 +195,7 @@ That opens your browser at `http://127.0.0.1:8765`, or the next free port if tha
 
 It listens on 127.0.0.1 only. Requests with any other Host header get a 403 and cross-site writes are refused. It makes no external requests and loads no web fonts. There are light and dark themes (your choice is remembered), keyboard access to every control, and a layout that stacks under 980 px.
 
-The screenshots below are from scans made on 25 Nov 2026, on CPU. Most show one Substack article. They show what the tool reported for that page that day, and nothing more than that.
+The screenshots below are from scans made on 5 Dec 2026, on CPU. Most show one Substack article. They show what the tool reported for that page that day, and nothing more than that.
 
 ### Scan
 
@@ -205,7 +205,7 @@ Paste text, drop a `.txt`, `.md` or `.html` file on the box, type a URL, or pick
 
 ### Result
 
-![Result of a single-model scan with the default, gpttrace-150m: the verdict "Likely human", a document score of 6.3% with high confidence, 11 of 151 sentences flagged, the text shaded by score, and the detail for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-single-model-light.png)
+![Result of a single-model scan with the default, gpttrace-150m: the verdict "Likely human", a document score of 4.7% with high confidence, 9 of 151 sentences flagged, the text shaded by score, and the detail for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-single-model-light.png)
 
 The verdict comes first: the label, the calibrated document score, the confidence, how many sentences were flagged, and a bar of words reading as AI, uncertain or human. Notes sit underneath.
 
@@ -229,15 +229,15 @@ And five tabs in the side panel:
 
 | Tab | Shows |
 |---|---|
-| **Sentence** | Each model's score for the selected sentence, why it was flagged, rewrite suggestions |
+| **Sentence** | Each model's score for the selected sentence, why it was flagged, and the patterns it matched |
 | **Tells** | The structure and style tells. Click one to highlight its blocks or its region |
-| **Rewrite** | Every sentence with a calibrated score of 50% or more, or with a pattern hit, with its suggestions |
+| **Flagged** | Every sentence with a calibrated score of 50% or more, or with a pattern hit, and what it matched |
 | **Models** | Each model's facts and its view of the document |
 | **Signals** | Sentence-length variation, perplexity and burstiness, the passages, and the optional vision second opinion |
 
 ![The Tells tab: the list of structure and style tells, with the selected tell highlighted in the text](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/tells-panel-light.png)
 
-![The Rewrite tab: flagged sentences listed with their suggestions](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/rewrite-panel-light.png)
+![The Flagged tab: flagged sentences listed with the patterns each one matched](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/flagged-panel-light.png)
 
 ![The Models tab: each model's facts and its view of the document](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/models-panel-light.png)
 
@@ -247,7 +247,7 @@ From a result you can export an HTML report, a CSV or JSON, and delete the scan.
 
 ### Compare
 
-![The Compare page with the two bundled example files scanned by five models: "Likely AI" at 83.6% on one side and "Uncertain" at 58.2% on the other, with a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
+![The Compare page with the two bundled example files scanned by five models: "Likely AI" at 83.7% on one side and "Uncertain" at 55.4% on the other, with a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
 
 Two boxes, each taking text or one URL. It's meant for a draft against an edit. You get both verdicts side by side and a table with before, after and change for each row:
 
@@ -261,7 +261,7 @@ One URL or file path per line, several dropped files, or both. Rows appear as th
 
 ### History
 
-![The History page: past scans newest first. The row for the worked example reads "Likely human" with a document score of 6.3%, and its sentence mean is marked "61.5% raw"](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/history-light.png)
+![The History page: past scans newest first. The row for the worked example reads "Likely human" with a document score of 4.7%, and its sentence mean is marked "63.0% raw"](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/history-light.png)
 
 Every scan made through the dashboard or the MCP server, newest first. Click one to reopen it. The Document column is the calibrated document score, the same figure and verdict as the result page. The Sentences column is a raw mean when one model ran, and it's marked `raw`. A switch turns saving to disk off, and Clear history deletes everything.
 
@@ -457,7 +457,7 @@ claude mcp add ai-detect -- ai-detect-mcp
 
 `model` takes one id, or up to five comma-separated ids to run as an ensemble. All the tools are read-only except `prefetch` and `open_dashboard`.
 
-A detect result carries the document score with its confidence under `assessment`, the flagged sentences with their patterns and rewrite suggestions, the structure and style tells, a `scan_id`, and `dashboard_url`, a local page with the highlighted text. The top-level `verdict` keeps the 1.0.0 words and is read from the raw sentence mean. The calibrated verdict is `assessment.label`. The full return shapes are in [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md), section 4.
+A detect result carries the document score with its confidence under `assessment`, the flagged sentences with the patterns they matched, the structure and style tells, a `scan_id`, and `dashboard_url`, a local page with the highlighted text. The top-level `verdict` keeps the 1.0.0 words and is read from the raw sentence mean. The calibrated verdict is `assessment.label`. The full return shapes are in [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md), section 4.
 
 The server also sends instructions at initialize. They tell Claude that scores are evidence, not proof, to report the document score with its confidence and notes, and that single-sentence scores are a rough signal.
 
@@ -570,34 +570,35 @@ The models' raw probabilities are on different scales, so averaging them average
 
 No combination beat the best single model on that corpus, though. The ensemble isn't an accuracy upgrade. What it gives you is the cross-check.
 
-Here's what that looks like on the web page from the screenshots, a Substack article fetched on 25 Nov 2026. The scan was 2,064 words in 151 scored sentences and 17 passages.
+Here's what that looks like on the web page from the screenshots, a Substack article fetched on 5 Dec 2026. The scan was 2,064 words in 151 scored sentences and 17 passages.
 
 | Run | Verdict shown | Calibrated document score | Confidence shown | Sentences flagged at the operating point |
 |---|---|---|---|---|
-| `gpttrace-150m` alone | Likely human | 6.3% | high | 11 of 151 |
-| Five-model ensemble | Likely human | 13.7% | high ("All 5 models agree.") | 1 of 151 |
+| `gpttrace-150m` alone | Likely human | 4.7% | high | 9 of 151 |
+| Five-model ensemble | Likely human | 13.4% | high ("All 5 models agree.") | 1 of 151 |
 
 Both runs printed the same verdict. Underneath it, the raw figures don't agree with each other at all:
 
 | Model (in the ensemble run) | Raw document score | Sentences over 0.5, raw | Sentences over its own threshold |
 |---|---|---|---|
-| `gpttrace-150m` | 8.0% | 93 | 11 |
+| `gpttrace-150m` | 6.0% | 99 | 9 |
 | `desklib` | 4.6% | 74 | 3 |
-| `gpttrace-1b` | 89.5% | 100 | 21 |
+| `gpttrace-1b` | 89.4% | 100 | 21 |
 | `tabularis` | 0.8% | 100 | 9 |
-| `light` | 9.5% | 109 | 0 |
+| `light` | 9.6% | 109 | 0 |
 
-The five raw document scores run from 0.8% to 89.5%, and every model put between 74 and 109 of the 151 sentences over its raw 0.5. Read at its own operating point, no model calls the document AI. `gpttrace-1b`'s raw 89.5% is below its passage threshold, because its raw scores run hot.
+The five raw document scores run from 0.8% to 89.4%, and every model put between 74 and 109 of the 151 sentences over its raw 0.5. Read at its own operating point, no model calls the document AI. `gpttrace-1b`'s raw 89.4% is below its passage threshold, because its raw scores run hot.
 
 So a raw percentage from one detector isn't something to act on. That table is a demonstration of the tool and of how far the raw scores differ. It says nothing about the article or whoever wrote it.
 
 ## Sentence patterns
 
-The pattern layer is rule-based. It explains a flagged sentence in plain terms and suggests a rewrite. No language model is called.
+The pattern layer is rule-based. It names what a flagged sentence leans on, and that's where it stops: it doesn't tell you how to rewrite it. No language model is called.
+
+That's deliberate. Up to 2.0.1 every finding came with a fix ("use 'it's'", "try 'gives you'"), and [issue #2](https://github.com/houtini-ai/ai-detect/issues/2) made a fair point: a detector that coaches you past itself is a different tool. ai-detect highlights machine-style writing. What you do about it is up to you. The `missing_contraction` pattern went at the same time, because plenty of people write "it is" and it only ever existed to suggest a rewrite.
 
 | Pattern | Catches |
 |---|---|
-| `missing_contraction` | "it is" where "it's" would do |
 | `formal_verb` | 20 verbs, every inflection, -ise and -ize spellings |
 | `formal_transition` | Openers such as "Furthermore" and "Additionally" |
 | `ai_frame` | "For X who Y" |
@@ -605,11 +606,11 @@ The pattern layer is rule-based. It explains a flagged sentence in plain terms a
 | `vague_abstraction` | "multiple", "a wide range of", "numerous" |
 | `flaggy_adverb` | "comprehensively", "fundamentally" |
 
-Each finding has the matched text, a suggestion and character offsets. The report also carries a sentence-length metric (mean, standard deviation and coefficient of variation), which is the `SDSL` line in the CLI output.
+Each finding has the pattern name, the matched text and character offsets. The report also carries a sentence-length metric (mean, standard deviation and coefficient of variation), which is the `SDSL` line in the CLI output.
 
 ## Structure and style tells
 
-These are page-level habits of machine-written copy. They're reported next to the model scores and never mixed into them. There are 24 checks, and each hit comes with its location, an example quoted from the text, a suggestion and a severity.
+These are page-level habits of machine-written copy. They're reported next to the model scores and never mixed into them. There are 24 checks, and each hit comes with its location, an example quoted from the text and a severity.
 
 | Family | Tells |
 |---|---|
@@ -622,7 +623,7 @@ These are page-level habits of machine-written copy. They're reported next to th
 
 At most 12 instances of one tell are listed, and the summary counts all of them. `--no-tells` skips them on the command line. On the worked example the list had 11: seven Title Case headings and four stock-vocabulary hits.
 
-A hit proves nothing alone. People write em dashes and three-item lists. I'd read the list as an editing checklist.
+A hit proves nothing alone. People write em dashes and three-item lists. I'd read the list as a set of leads rather than a verdict.
 
 ## Visual tells
 
@@ -771,16 +772,15 @@ The dashboard has no telemetry.
 - **Paraphrased and "humanized" text** wasn't tested.
 - **A model's input is cut at 512 tokens, silently.** Passages are sized to fit.
 - **No trained "mixed" class.** You get a word-share bar and an Uncertain band.
-- **Rewrite suggestions are rule-based.** Whole rewritten sentences would need a language model, and none is called.
 - **No DOCX, PDF or image input.** No plagiarism check, no writing history, no browser extension.
 - **Platforms.** Run on Windows 11 and on Debian 12 and Ubuntu 24.04. Not run: macOS or any ARM machine. There's no Windows ARM64 PyTorch wheel on PyPI.
 - **GPUs.** Only on Windows 11 with two RTX 4090s so far: `desklib` on CUDA, and `gpttrace-150m` and `light` on DirectML. `tabularis`, `conpara` and `gpttrace-1b` haven't been on a GPU yet, and nothing has on Linux.
 - **A multi-GB model download through an MCP client** wasn't run. A 126 MB one was.
 - **Download progress.** The first line of a progress bar can show a very large time estimate before any speed is known.
 
-If you're coming from a hosted detector such as GPTZero, the trade is roughly this. You keep your text on your own machine, you can run several detectors side by side, and you get rewrite suggestions and the structure and visual tells. You give up a trained mixed-authorship class, paraphrase resistance, plagiarism checks, DOCX and PDF input, and published accuracy benchmarks for the product as a whole. [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md) has the feature-by-feature table with its sources.
+If you're coming from a hosted detector such as GPTZero, the trade is roughly this. You keep your text on your own machine, you can run several detectors side by side, and you get the pattern findings and the structure and visual tells. You give up a trained mixed-authorship class, paraphrase resistance, plagiarism checks, DOCX and PDF input, and published accuracy benchmarks for the product as a whole. [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md) has the feature-by-feature table with its sources.
 
-**Coming from 1.0.0?** Four things affect an existing install. The default model changed from `desklib` to `gpttrace-150m`. The Python floor rose from 3.9 to 3.11. The MCP server now runs detection in a second process. And `get_model_status` gained states it didn't have before. An install that used the `[gpu-directml]` extra also loses its GPU provider until you do the swap in [GPU routes](#gpu-routes). The CLI flags and the five original MCP tool names, parameters and result keys are unchanged. The rest is in [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
+**Coming from 1.0.0?** Four things affect an existing install. The default model changed from `desklib` to `gpttrace-150m`. The Python floor rose from 3.9 to 3.11. The MCP server now runs detection in a second process. And `get_model_status` gained states it didn't have before. An install that used the `[gpu-directml]` extra also loses its GPU provider until you do the swap in [GPU routes](#gpu-routes). The CLI flags and the five original MCP tool names and parameters are unchanged, and so are the result keys, with one exception since 2.0.1: findings and tells no longer carry a `suggestion` key (see [Sentence patterns](#sentence-patterns)). The rest is in [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
 
 ## Environment variables
 

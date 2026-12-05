@@ -24,7 +24,7 @@ def to_csv(report) -> str:
     writer = csv.writer(buf, lineterminator="\n")
     header = ["index", "kind", "label", "ai_prob", "calibrated_prob", "agreement"]
     header += ["score_" + m for m in models]
-    header += ["perplexity", "patterns", "suggestions", "sentence"]
+    header += ["perplexity", "patterns", "matches", "sentence"]
     writer.writerow(header)
     for s in report.get("sentences", []):
         row = [s.get("index", ""), s.get("kind", ""), s.get("label", ""),
@@ -32,7 +32,7 @@ def to_csv(report) -> str:
         scores = s.get("scores", {})
         row += [scores.get(m, "") for m in models]
         row += ["", "; ".join(d.get("pattern", "") for d in s.get("diagnostics", [])),
-                "; ".join(d.get("match", "") + ": " + d.get("suggestion", "") for d in s.get("diagnostics", [])),
+                "; ".join(d.get("match", "") for d in s.get("diagnostics", [])),
                 s.get("sentence", "")]
         writer.writerow([_cell(v) for v in row])
     return buf.getvalue()
@@ -250,13 +250,6 @@ def to_html(report) -> str:
             for w in why:
                 out.append("<li>" + html.escape(str(w)) + "</li>")
             out.append("</ul>")
-        diag = s.get("diagnostics", [])
-        suggestions = [d.get("match", "") + ": " + d.get("suggestion", "") for d in diag if d.get("suggestion")]
-        if suggestions:
-            out.append("<ul>")
-            for sg in suggestions:
-                out.append("<li>" + html.escape(sg) + "</li>")
-            out.append("</ul>")
         out.append("</div>")
     if not flagged_any:
         out.append("<p>No sentence is over the flagging threshold.</p>")
@@ -272,13 +265,13 @@ def to_html(report) -> str:
         out.append("<p>No structure or style tells detected.</p>")
     else:
         out.append("<table>")
-        out.append("<tr><th>Label</th><th>Severity</th><th>Example</th><th>Suggestion</th></tr>")
+        out.append("<tr><th>Label</th><th>Severity</th><th>Example</th><th>Detail</th></tr>")
         for r in rows:
             out.append("<tr>")
             out.append("<td>" + html.escape(str(r.get("label", ""))) + "</td>")
             out.append("<td>" + html.escape(str(r.get("severity", ""))) + "</td>")
             out.append("<td>" + html.escape(str(r.get("example", ""))) + "</td>")
-            out.append("<td>" + html.escape(str(r.get("suggestion", ""))) + "</td>")
+            out.append("<td>" + html.escape(str(r.get("detail", ""))) + "</td>")
             out.append("</tr>")
         out.append("</table>")
     out.append("</section>")

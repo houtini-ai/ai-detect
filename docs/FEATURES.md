@@ -6,7 +6,7 @@ Related documents: `docs/MODEL-EVAL-2026-11.md` (measurements and which model to
 
 ## 1. What it is
 
-A local AI-text detector. It scores writing with open detector models that run on the user's own machine, per sentence and per document, explains flagged sentences with pattern findings and rewrite suggestions, and reports page-level "structure and style" tells as a separate signal. It has three front ends over one engine: a command-line tool, an MCP server, and a web UI served on 127.0.0.1. MIT licensed. Text, files and fetched pages are never sent anywhere. The only network traffic is: model downloads from Hugging Face, the one page a URL scan is asked to fetch, and (only if the user turns it on and gives an address) a vision endpoint.
+A local AI-text detector. It scores writing with open detector models that run on the user's own machine, per sentence and per document, explains flagged sentences with the patterns they matched (it describes, it does not suggest rewrites), and reports page-level "structure and style" tells as a separate signal. It has three front ends over one engine: a command-line tool, an MCP server, and a web UI served on 127.0.0.1. MIT licensed. Text, files and fetched pages are never sent anywhere. The only network traffic is: model downloads from Hugging Face, the one page a URL scan is asked to fetch, and (only if the user turns it on and gives an address) a vision endpoint.
 
 ## 2. Install, exactly as it works today
 
@@ -103,62 +103,62 @@ $ ai-detect --model light --compare examples/ai-sample.txt examples/human-sample
 ======================================================================
 
   Model AI score (raw mean of sentences): 98.6% - LIKELY AI   [light]
-  Assessment: Uncertain (calibrated document score 55.3%, confidence low)
+  Assessment: Uncertain (calibrated document score 55.4%, confidence low)
   Sentences: 5 AI / 0 Human / 5 scored
   SDSL: mean=15.2 words, stddev=2.5, CV=0.16 (very uniform (AI-like))
-  Patterns: 7 formal verb, 3 formal transition, 3 vague abstraction, 2 ai slop, 2 flaggy adverb, 1 missing contraction
+  Patterns: 7 formal verb, 3 formal transition, 3 vague abstraction, 2 ai slop, 2 flaggy adverb
   Document score (raw): 98.8% over 1 passage(s), 76 words, confidence low
-  At the 5%-false-positive operating point: 5 of 5 sentences flagged, document 55.3%
+  At the 5%-false-positive operating point: 5 of 5 sentences flagged, document 55.4%
   Note: Only 76 words. The model cards call results under about 150 words unreliable.
 
   >> AI  (0.98) The ProGrind X1 represents a significant advancement in home coffee technology.
-              ^ formal_verb: 'represents': try 'is' or rephrase
+              ^ formal_verb: 'represents'
   >> AI  (0.99) It provides exceptional grind consistency and delivers a seamless brewing experience for enthusiasts who de...
-              ^ formal_verb: 'provides': try 'gives you' or 'has'
-              ^ formal_verb: 'delivers': try 'gives you' or just describe what it does
-              ^ ai_slop: 'seamless': replace with plain English
-  >> AI  (0.99) Additionally, the burr mechanism has been comprehensively engineered to ensure optimal extraction across mu...
-              ^ formal_verb: 'ensure': try 'makes sure' or rephrase
-              ^ formal_transition: 'Additionally': cut it, or use 'And' / 'Plus'
-              ^ vague_abstraction: 'multiple': say how many, or name them
-              ^ flaggy_adverb: 'comprehensively': try 'fully' or cut it
+              ^ formal_verb: 'provides'
+              ^ formal_verb: 'delivers'
+              ^ ai_slop: 'seamless'
+  >> AI  (0.98) Additionally, the burr mechanism has been comprehensively engineered to ensure optimal extraction across mu...
+              ^ formal_verb: 'ensure'
+              ^ formal_transition: 'Additionally'
+              ^ vague_abstraction: 'multiple'
+              ^ flaggy_adverb: 'comprehensively'
   >> AI  (0.99) Furthermore, the intuitive interface enables users to effortlessly navigate a wide range of settings.
-              ^ formal_verb: 'enables': try 'lets you' or 'means you can'
-              ^ formal_transition: 'Furthermore': cut it, or use 'And' / 'On top of that'
-              ^ vague_abstraction: 'a wide range of': name the range or drop it
+              ^ formal_verb: 'enables'
+              ^ formal_transition: 'Furthermore'
+              ^ vague_abstraction: 'a wide range of'
   >> AI  (0.99) It is important to note that this device incorporates numerous innovative features that fundamentally enhan...
-              ^ missing_contraction: 'it is': use 'it's'
-              ^ formal_verb: 'incorporates': try 'includes' or 'has'
-              ^ formal_verb: 'enhance': try 'improves' or 'makes better'
-              ^ formal_transition: 'It is important to note': cut it — just state the fact
-              ^ ai_slop: 'innovative': replace with plain English
-              ^ vague_abstraction: 'numerous': say how many, or name them
-              ^ flaggy_adverb: 'fundamentally': often filler — cut it or say how
+              ^ formal_verb: 'incorporates'
+              ^ formal_verb: 'enhance'
+              ^ formal_transition: 'It is important to note'
+              ^ ai_slop: 'innovative'
+              ^ vague_abstraction: 'numerous'
+              ^ flaggy_adverb: 'fundamentally'
 
   Structure and style (separate from the model score):
     [medium] Stock vocabulary: …ptional grind consistency and delivers a seamless brewing experience
-             -> Replace with the plain word, or say the specific thing it stands for.
     [medium] Stock vocabulary: …that this device incorporates numerous innovative features that funda
-             -> Replace with the plain word, or say the specific thing it stands for.
     [low   ] Hedge: It is important to note that this device incorporates numerous innovat
-             -> Say what it depends on, or commit to the claim.
 
 
 ======================================================================
   human-sample.txt
 ======================================================================
 
-  Model AI score (raw mean of sentences): 83.8% - LIKELY AI   [light]
-  Assessment: Uncertain (calibrated document score 44.3%, confidence low)
-  Sentences: 4 AI / 1 Human / 5 scored (2 skipped <5 words)
+  Model AI score (raw mean of sentences): 84.2% - LIKELY AI   [light]
+  Assessment: Uncertain (calibrated document score 44.1%, confidence low)
+  Sentences: 5 AI / 0 Human / 5 scored (2 skipped <5 words)
   SDSL: mean=15.4 words, stddev=6.7, CV=0.43 (somewhat uniform)
   Document score (raw): 97.5% over 1 passage(s), 77 words, confidence low
-  At the 5%-false-positive operating point: 1 of 5 sentences flagged, document 44.3%
+  At the 5%-false-positive operating point: 0 of 5 sentences flagged, document 44.1%
   Note: Only 77 words. The model cards call results under about 150 words unreliable.
 
   >> AI  (0.98) I've been using the ProGrind X1 for about three months now.
-  >> AI  (0.98) The grind's consistent enough that my pour-overs finally taste the way I wanted, and I don't have to fiddle...
-... (7 more lines)
+  >> AI  (0.97) The grind's consistent enough that my pour-overs finally taste the way I wanted, and I don't have to fiddle...
+   --- (skip) It's not silent, though.
+  >> AI  (0.52) First thing I noticed unboxing it was how heavy the burrs feel compared to my old blade grinder.
+  >> AI  (0.86) Would I buy it again?
+   --- (skip) Probably, yeah.
+... (3 more lines)
 ```
 Exit code 0.
 
@@ -166,28 +166,27 @@ An ensemble of two models. The figure in round brackets is the combined confiden
 
 ```
 $ ai-detect --model light,gpttrace-150m --text "Furthermore, the platform provides a seamless experience for modern teams. I don't love the price, though, and my brother agrees."
-  Model AI score: 39.4% - LIKELY HUMAN   [ensemble]
-  Assessment: Likely human (calibrated document score 29.7%, confidence low)
+  Model AI score: 38.8% - LIKELY HUMAN   [ensemble]
+  Assessment: Likely human (calibrated document score 31.0%, confidence low)
   Sentences: 1 AI / 1 Human / 2 scored
   SDSL: mean=10.0 words, stddev=0.0, CV=0.0 (very uniform (AI-like))
   Patterns: 1 formal verb, 1 formal transition, 1 ai slop
-  Document score: 29.7% over 1 passage(s), 20 words, confidence low
-  At the 5%-false-positive operating point: 1 of 2 sentences flagged, document 29.7%
+  Document score: 31.0% over 1 passage(s), 20 words, confidence low
+  At the 5%-false-positive operating point: 1 of 2 sentences flagged, document 31.0%
   Note: Only 20 words. The model cards call results under about 150 words unreliable.
   Note: All 2 models agree.
   Per model (raw):
-    light          sentences  96.4%  document  97.9%  flagged 1
-    gpttrace-150m  sentences  70.6%  document  16.1%  flagged 1
+    light          sentences  96.7%  document  98.0%  flagged 1
+    gpttrace-150m  sentences  66.1%  document  19.2%  flagged 1
 
-  >> AI  (0.53) [2/2] Furthermore, the platform provides a seamless experience for modern teams.
-              ^ formal_verb: 'provides': try 'gives you' or 'has'
-              ^ formal_transition: 'Furthermore': cut it, or use 'And' / 'On top of that'
-              ^ ai_slop: 'seamless': replace with plain English
+  >> AI  (0.52) [2/2] Furthermore, the platform provides a seamless experience for modern teams.
+              ^ formal_verb: 'provides'
+              ^ formal_transition: 'Furthermore'
+              ^ ai_slop: 'seamless'
      HUM (0.74) [0/2] I don't love the price, though, and my brother agrees.
 
   Structure and style (separate from the model score):
     [medium] Stock vocabulary: Furthermore, the platform provides a seamless experience for modern te
-             -> Replace with the plain word, or say the specific thing it stands for.
 ```
 Exit code 0.
 
@@ -195,38 +194,32 @@ Structure and style tells on a short Markdown file:
 
 ```
 $ ai-detect --model light --file tests/fixtures/tells-sample.md
-  Model AI score (raw mean of sentences): 96.2% - LIKELY AI   [light]
-  Assessment: Uncertain (calibrated document score 52.2%, confidence low)
+  Model AI score (raw mean of sentences): 96.6% - LIKELY AI   [light]
+  Assessment: Uncertain (calibrated document score 52.0%, confidence low)
   Sentences: 6 AI / 0 Human / 6 scored (2 skipped <5 words)
   SDSL: mean=10.2 words, stddev=1.1, CV=0.1 (very uniform (AI-like))
   Patterns: 1 ai slop
   Document score (raw): 98.5% over 2 passage(s), 61 words, confidence low
-  At the 5%-false-positive operating point: 2 of 6 sentences flagged, document 52.2%
+  At the 5%-false-positive operating point: 3 of 6 sentences flagged, document 52.0%
   Note: Only 61 words. The model cards call results under about 150 words unreliable.
 
    --- (skip) Why Teams Love FlowDesk
   >> AI  (0.98) FlowDesk is a comprehensive platform that brings your tasks together.
-  >> AI  (0.97) It's not just a tool, but a complete ecosystem for modern teams.
+  >> AI  (0.98) It's not just a tool, but a complete ecosystem for modern teams.
   >> AI  (0.98) In short, FlowDesk empowers your team to do more with less.
-              ^ ai_slop: 'empowers': replace with plain English
+              ^ ai_slop: 'empowers'
    --- (skip) Key Benefits Of FlowDesk
-  >> AI  (0.93) Speed: pages load quickly on every device you own
+  >> AI  (0.95) Speed: pages load quickly on every device you own
   >> AI  (0.92) Security: your data stays encrypted at rest and in transit
   >> AI  (0.98) Support: our team answers within a single working day
 
   Structure and style (separate from the model score):
     [medium] "Not X, but Y" reframe: …omprehensive platform that brings your tasks together. It's not just
-             -> Say what it is. Drop the thing it is not, unless someone really claimed it.
     [medium] Stock vocabulary: FlowDesk is a comprehensive platform that brings your tasks together.
-             -> Replace with the plain word, or say the specific thing it stands for.
     [medium] Stock vocabulary: …tem for modern teams. In short, FlowDesk empowers your team to do mor
-             -> Replace with the plain word, or say the specific thing it stands for.
     [medium] Opener that defines the heading: FlowDesk is a comprehensive platform that brings your tasks together.
-             -> The heading already named the topic. Open with what the reader came for, and define the term only where it is first needed.
     [medium] Tidy section closer: In short, FlowDesk empowers your team to do more with less.
-             -> Let the section end on its last fact. Cut the summing-up sentence.
     [high  ] Bold lead-in bullets: Speed: pages load quickly on every device you own
-             -> If each label needs a sentence, these are sub-headings with paragraphs. If not, a plain list will do.
 ```
 Exit code 0.
 
@@ -236,12 +229,12 @@ A batch with one bad path, and a CSV summary:
 $ ai-detect --model light --batch tests/fixtures/batch-list.txt --export eval_cache/batch-summary.csv
   document = calibrated document score; sentences = mean sentence score (raw when one model ran)
    document  sentences  flagged  tells  verdict        source
-      55.3%      98.6%        5      3  Uncertain      examples/ai-sample.txt
-      44.3%      83.8%        1      0  Uncertain      examples/human-sample.txt
+      55.4%      98.6%        5      3  Uncertain      examples/ai-sample.txt
+      44.1%      84.2%        0      0  Uncertain      examples/human-sample.txt
                                         ERROR          examples/missing-file.txt: No such file: examples/missing-file.txt
 
-  [1/3] examples/ai-sample.txt: Uncertain, document 55.3%
-  [2/3] examples/human-sample.txt: Uncertain, document 44.3%
+  [1/3] examples/ai-sample.txt: Uncertain, document 55.4%
+  [2/3] examples/human-sample.txt: Uncertain, document 44.1%
   [3/3] examples/missing-file.txt: No such file: examples/missing-file.txt
 Wrote eval_cache/batch-summary.csv
 ```
@@ -271,7 +264,7 @@ Exit code 1.
 
 Top-level keys: `sentences`, `model_ai_pct`, `ai_count`, `human_count`, `skipped_count`, `total`, `model`, `text_metrics`, `pattern_totals` (these nine are unchanged from 1.0.0), plus `models`, `flagged_pattern_totals`, `document_ai_pct`, `passages`, `words`, `blocks`, `operating_point`, `assessment`, `tells`, `perplexity`, `source`, `model_info`, and for an ensemble `per_model` and `ensemble`; for a URL, `page`.
 
-Each sentence: `index`, `block`, `kind`, `sentence`, `label` (`AI`, `Human`, `Skipped`), `confidence`, `ai_prob`, `human_prob`, `diagnostics` (each `pattern`, `match`, `suggestion`, `start`, `end`), `scores` (raw probability per model), `calibrated` (per model), `calibrated_prob`, `flags` (per model), `agreement`, `why`, and `perplexity` when requested.
+Each sentence: `index`, `block`, `kind`, `sentence`, `label` (`AI`, `Human`, `Skipped`), `confidence`, `ai_prob`, `human_prob`, `diagnostics` (each `pattern`, `match`, `start`, `end`), `scores` (raw probability per model), `calibrated` (per model), `calibrated_prob`, `flags` (per model), `agreement`, `why`, and `perplexity` when requested.
 
 - With one model, `ai_prob` and `label` are the model's raw probability and the 0.5 cut-off, as in 1.0.0. `calibrated_prob` is the same sentence read at the model's 5%-false-positive operating point.
 - With several models, `ai_prob` is the ensemble's calibrated mean and `model` is `"ensemble"`.
@@ -340,7 +333,7 @@ Args:
     perplexity: Add a GPT-2 perplexity and burstiness readout (548 MB on first use).
 
 Returns the mean sentence score and verdict, the document score with a stated
-confidence, AI-flagged sentences with pattern diagnostics and rewrite suggestions,
+confidence, AI-flagged sentences with the patterns that matched,
 structure-and-style tells (a separate signal), and dashboard_url.
 
 May trigger a model download: if the model is not on disk this returns at once with
@@ -489,10 +482,10 @@ Scores are evidence, not proof. Report the document score with its confidence an
   "note": "str",
   "counts": "{stock_vocabulary}",
   "tells": [
-   "{id, label, severity, example, suggestion, detail}"
+   "{id, label, severity, example, detail}"
   ]
  },
- "scan_id": "20261125-072653-16ff91",
+ "scan_id": "20261205-200506-52cc9c",
  "dashboard_url": "str",
  "source": {
   "kind": "text",
@@ -624,7 +617,7 @@ Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, 
 | Page | What it does |
 |---|---|
 | **Scan** | Text box (paste, or drop a `.txt`/`.md`/`.html` file on it), URL box, file picker. Model picker: one model or up to five (a sixth tick is refused); shows size, RAID rank and download state. Options: perplexity; load models one at a time. Progress: per-model download bars, then per-model loading/scoring |
-| **Result** (`#/scan/<id>`) | Verdict first: label, calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences shaded amber to red by calibrated score, with an underline that changes by band; pattern matches underlined), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, rewrite suggestions), **Tells** (click one to highlight its blocks or its region), **Rewrite** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with its suggestions), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
+| **Result** (`#/scan/<id>`) | Verdict first: label, calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences shaded amber to red by calibrated score, with an underline that changes by band; pattern matches underlined), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, the patterns it matched), **Tells** (click one to highlight its blocks or its region), **Flagged** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with the patterns it matched), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
 | **Compare** | Two boxes (text or one URL each). Shows both verdicts side by side and a table: verdict, calibrated document score, sentences flagged at the operating point, then (one model only, labelled raw) the raw document score, raw mean sentence score and sentences over 50%, then pattern hits and tells, each with before, after, change |
 | **Batch** | One URL or file path per line and/or several dropped files. Rows appear as they finish; failed items show the error. CSV summary download |
 | **History** | Every scan made through the dashboard or the MCP server, newest first (command-line scans are not saved); click to reopen. The Document column is the calibrated document score, as on the result page. A switch turns saving to disk off; Clear history deletes all |
@@ -663,9 +656,9 @@ RAID rank: TPR at 5% FPR with all attacks (the leaderboard opens on its no-attac
 
 All of these are reported next to the model scores and are never mixed into them.
 
-**Sentence patterns** (`ai_detect/patterns.py`): `missing_contraction`, `formal_verb` (20 verbs, every inflection, -ise and -ize), `formal_transition`, `ai_frame` ("For X who Y"), `ai_slop` (27 words), `vague_abstraction`, `flaggy_adverb`. Each finding has the matched text, a suggestion and character offsets. Also the sentence-length metric (`text_metrics`: mean, standard deviation, coefficient of variation).
+**Sentence patterns** (`ai_detect/patterns.py`): `formal_verb` (20 verbs, every inflection, -ise and -ize), `formal_transition`, `ai_frame` ("For X who Y"), `ai_slop` (27 words), `vague_abstraction`, `flaggy_adverb`. Each finding has the pattern name, the matched text and character offsets. No finding suggests a rewrite (issue #2); `missing_contraction` was removed in the same change. Also the sentence-length metric (`text_metrics`: mean, standard deviation, coefficient of variation).
 
-**Structure and style tells** (`ai_detect/tells.py`), each with its location, an example quoted from the text, a suggestion and a severity:
+**Structure and style tells** (`ai_detect/tells.py`), each with its location, an example quoted from the text, a severity and sometimes a detail line:
 
 | Family | Tells |
 |---|---|
@@ -749,7 +742,6 @@ Sources: https://gptzero.me/technology and https://gptzero.me/news/how-ai-detect
 | Explains which parts drove the result | Yes (Advanced Scan) | Per-sentence reasons, patterns, tells | matches |
 | Several detectors side by side | Not offered; its article advises cross-checking tools | Up to five, with agreement | exceeds |
 | AI vocabulary flags | Yes, premium | Yes (slop and stock-vocabulary lists) | matches |
-| Rewrite suggestions | Not described on those pages | Yes, per pattern | exceeds |
 | Structure, layout and visual tells | Not described | Yes | exceeds |
 | Perplexity and burstiness | Its original method; now one part of a larger system | Optional GPT-2 readout, no verdict | partial |
 | Paraphrase and homoglyph resistance | Yes (Paraphraser Shield) | Only what each open model has; homoglyph normalisation for three models | lacks |
@@ -775,6 +767,8 @@ All from scans made on 25 Nov 2026, on CPU. The worked example is a Substack art
 | `docs/screenshots/ensemble-sentences-table-dark.png` | Sentence table with one calibrated column per model, agreement dots and the combined score (dark theme) |
 | `docs/screenshots/ensemble-sentences-table-light.png` | Sentence table with one calibrated column per model, agreement dots and the combined score (light theme) |
 | `docs/screenshots/export-html-report-light.png` | The exported HTML report (light theme) |
+| `docs/screenshots/flagged-panel-dark.png` | Flagged tab: every flagged sentence with the patterns it matched (dark theme) |
+| `docs/screenshots/flagged-panel-light.png` | Flagged tab: every flagged sentence with the patterns it matched (light theme) |
 | `docs/screenshots/history-dark.png` | History page (dark theme) |
 | `docs/screenshots/history-light.png` | History page (light theme) |
 | `docs/screenshots/models-dark.png` | Models page: size, licence, RAID rank with source, download state (dark theme) |
@@ -785,8 +779,6 @@ All from scans made on 25 Nov 2026, on CPU. The worked example is a Substack art
 | `docs/screenshots/result-ensemble-light.png` | Result of a five-model ensemble scan of the same page: the verdict, the text shaded by the combined calibrated score, and five models' scores for one sentence (light theme) |
 | `docs/screenshots/result-single-model-dark.png` | Result of a single-model scan (the default, gpttrace-150m): verdict, highlighted text, sentence detail (dark theme) |
 | `docs/screenshots/result-single-model-light.png` | Result of a single-model scan (the default, gpttrace-150m): verdict, highlighted text, sentence detail (light theme) |
-| `docs/screenshots/rewrite-panel-dark.png` | Rewrite view: flagged sentences with their suggestions (dark theme) |
-| `docs/screenshots/rewrite-panel-light.png` | Rewrite view: flagged sentences with their suggestions (light theme) |
 | `docs/screenshots/scan-form-dark.png` | The scan form with the URL tab and the model picker (dark theme) |
 | `docs/screenshots/scan-form-light.png` | The scan form with the URL tab and the model picker (light theme) |
 | `docs/screenshots/signals-perplexity-dark.png` | Signals tab: sentence-length variation, GPT-2 perplexity and burstiness, passages (dark theme) |
@@ -798,6 +790,6 @@ Diagrams (original, in the Houtini palette): `docs/diagrams/pipeline.svg` (how a
 
 ## 12. Tests
 
-- `python -m pytest --ignore=tests/ui`: 256 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
+- `python -m pytest --ignore=tests/ui`: 266 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
 - `python -m pytest tests/ui`: 52 browser tests of every dashboard control and error path, with a fake backend and a simulated download. Skipped without Playwright.
 - `python scripts/release_check.py`: versions, lint, tests, secret scan of the branch history, npm tarball whitelist, and an install-and-scan smoke test of the packed tarball.

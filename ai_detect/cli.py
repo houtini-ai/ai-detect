@@ -95,7 +95,7 @@ def print_results(data, label=""):
 
         if label == "AI":
             for d in r.get("diagnostics", []):
-                print(f"              ^ {d['pattern']}: '{d['match']}': {d['suggestion']}")
+                print(f"              ^ {d['pattern']}: '{d['match']}'")
 
     print()
     tells = data.get("tells")
@@ -104,16 +104,15 @@ def print_results(data, label=""):
         for t in tells["structure"] + tells["visual"]:
             example = f": {t['example'][:70]}" if t["example"] else ""
             print(f"    [{t['severity']:6}] {t['label']}{example}")
-            print(f"             -> {t['suggestion']}")
         print()
 
 
 def _force_utf8_output():
     """Make stdout/stderr UTF-8 safe.
 
-    The suggestion lines print an em dash, and the analysed text is arbitrary
-    prose. On Windows stdout defaults to the console codepage, where that can
-    raise UnicodeEncodeError and take the whole run down.
+    The analysed text is arbitrary prose and can hold any character. On Windows
+    stdout defaults to the console codepage, where that can raise
+    UnicodeEncodeError and take the whole run down.
     """
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)

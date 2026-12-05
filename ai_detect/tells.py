@@ -3,7 +3,8 @@
 These look at a whole parsed Document, not one sentence: how sections open and
 close, how often lists come in threes, whether every heading is a question,
 whether paragraphs are all the same length. Each tell is reported with where
-it is, an example quoted from the page, and a plain suggestion.
+it is and an example quoted from the page. They describe the page; they do
+not suggest rewrites.
 
 They are a separate signal. They never feed the model score, and none of them
 proves anything on its own: people write em dashes and three-item lists too.
@@ -13,7 +14,7 @@ copy leans on. Read the count and the density, not any single hit.
 Each tell is a dict:
     id, family ("prose" | "structure"), label, severity ("low" | "medium" | "high"),
     block (index into document.blocks, or None for a whole-page tell),
-    blocks (every block involved, for highlighting), example, suggestion, detail
+    blocks (every block involved, for highlighting), example, detail
 """
 
 import re
@@ -120,7 +121,7 @@ class _Collector:
         self.tells = []
         self.counts = {}
 
-    def add(self, id, family, label, severity, suggestion, example="", block=None,
+    def add(self, id, family, label, severity, example="", block=None,
             blocks=None, detail=""):
         self.counts[id] = self.counts.get(id, 0) + 1
         if self.counts[id] > MAX_PER_TELL:
@@ -129,7 +130,7 @@ class _Collector:
         self.tells.append({
             "id": id, "family": family, "label": label, "severity": severity,
             "block": block, "blocks": involved, "example": example,
-            "suggestion": suggestion, "detail": detail,
+            "detail": detail,
         })
 
 
@@ -176,7 +177,6 @@ def _prose_tells(c, blocks, prose, words_total):
         text = b.text
         for m in re.finditer(r"\s?—\s?|\s–\s", text):
             c.add("em_dash", "prose", "Em dash", "low",
-                  "Use a comma, a full stop or brackets, or split the sentence.",
                   _snip(text, m.start(), m.end()), block=i,
                   detail="Common in machine-written copy; common in careful human copy too.")
         for m in _TRIAD_RX.finditer(text):
@@ -185,34 +185,27 @@ def _prose_tells(c, blocks, prose, words_total):
                 triads.append((i, _snip(text, m.start(), m.end())))
         for m in _NOT_BUT_RX.finditer(text):
             c.add("not_x_but_y", "prose", "\"Not X, but Y\" reframe", "medium",
-                  "Say what it is. Drop the thing it is not, unless someone really claimed it.",
                   _snip(text, m.start(), m.end()), block=i)
         for m in _STOCK_RX.finditer(text):
             c.add("stock_vocabulary", "prose", "Stock vocabulary", "medium",
-                  "Replace with the plain word, or say the specific thing it stands for.",
                   _snip(text, m.start(), m.end(), 90), block=i, detail=m.group(0).lower())
         for m in _SIGNPOST_RX.finditer(text):
             c.add("signpost_phrase", "prose", "Signpost phrase", "medium",
-                  "Cut the announcement and make the point.",
                   _snip(text, m.start(), m.end(), 100), block=i)
         sentences = split_sentences(text)
         for s in sentences:
             m = _TAIL_RX.search(s)
             if m:
                 c.add("hedging_tail", "prose", "Trailing \"-ing\" clause", "medium",
-                      "End the sentence at the fact. If the consequence matters, give it its "
-                      "own sentence with a number or a name in it.",
                       _snip(s, m.start(), m.end()), block=i)
             m = _HEDGE_RX.search(s)
             if m:
                 c.add("hedge", "prose", "Hedge", "low",
-                      "Say what it depends on, or commit to the claim.",
                       _snip(s, m.start(), m.end(), 110), block=i)
         _three_beat(c, i, sentences)
         for a, b2 in zip(sentences, sentences[1:]):
             if _NOT_PAIR_RX.search(a) and _ITS_RX.search(b2) and len(a.split()) <= 12:
                 c.add("not_x_but_y", "prose", "\"It's not X. It's Y.\" reframe", "medium",
-                      "Say what it is. Drop the thing it is not, unless someone really claimed it.",
                       _snip(a + " " + b2), block=i)
 
     # Three-item lists are ordinary English. The tell is everything coming in threes.
@@ -220,7 +213,6 @@ def _prose_tells(c, blocks, prose, words_total):
     if len(triads) >= 3 and rate >= 4:
         for i, example in triads:
             c.add("rule_of_three", "prose", "Rule of three", "medium",
-                  "Vary the count: two items, or four, or the one that matters.",
                   example, block=i,
                   detail=f"{len(triads)} three-item lists in {words_total} words "
                          f"({rate:.1f} per 1,000).")
@@ -240,7 +232,6 @@ def _three_beat(c, block_index, sentences):
             lengths = [len(r.split()) for r in run[:3]]
             if len(set(firsts)) == 1 or max(lengths) - min(lengths) <= 1:
                 c.add("three_beat", "prose", "Three-beat sentence run", "medium",
-                      "Join them into one plain sentence, or keep the one that carries the point.",
                       " ".join(run[:3]), block=block_index)
         run = []
     for s in sentences:
@@ -249,7 +240,6 @@ def _three_beat(c, block_index, sentences):
             firsts = {p.split()[0].lower() for p in parts}
             if len(firsts) == 1:
                 c.add("three_beat", "prose", "Three-beat sentence", "medium",
-                      "Join them into one plain sentence, or keep the one that carries the point.",
                       _snip(s), block=block_index)
 
 
@@ -283,25 +273,20 @@ def _section_tells(c, blocks, headings):
             opener = first[0]
             if _OPENER_RX.search(opener):
                 c.add("stock_opener", "structure", "Stock opener", "medium",
-                      "Start with the first real fact or the thing you did.",
                       _snip(opener), block=paras[0])
             elif head is not None:
                 m = _DEFINE_RX.match(opener)
                 subject = _content_words(m.group(1)) if m else set()
                 if subject and subject & _content_words(blocks[head].text):
                     c.add("definition_opener", "structure", "Opener that defines the heading", "medium",
-                          "The heading already named the topic. Open with what the reader "
-                          "came for, and define the term only where it is first needed.",
                           _snip(opener), block=paras[0], blocks=[head, paras[0]])
         if last and (len(last) > 1 or len(paras) > 1) and _CLOSER_RX.search(last[-1]):
             c.add("tidy_closer", "structure", "Tidy section closer", "medium",
-                  "Let the section end on its last fact. Cut the summing-up sentence.",
                   _snip(last[-1]), block=paras[-1])
     for i, b in headings:
         if _CONCLUSION_RX.match(b.text.strip()):
             c.add("conclusion_heading", "structure", "Wrap-up heading", "low",
-                  "End on the last useful section, or give this one a heading that says "
-                  "what it adds.", b.text, block=i)
+                  b.text, block=i)
 
 
 # ---------------------------------------------------------------------------
@@ -313,24 +298,22 @@ def _heading_tells(c, headings, words_total):
     for i, b in real:
         if _EMOJI_RX.search(b.text):
             c.add("emoji_heading", "structure", "Emoji in a heading", "medium",
-                  "Remove the emoji; the heading text carries the meaning.", b.text, block=i)
+                  b.text, block=i)
     multi = [(i, b) for i, b in real if len(b.text.split()) >= 3]
     questions = [(i, b) for i, b in real if b.text.rstrip().endswith("?")]
     if len(questions) >= 2 and len(questions) / max(1, len(real)) >= 0.3:
         for i, b in questions:
             c.add("question_heading", "structure", "Question heading", "low",
-                  "Use a heading that states the answer or names the thing.", b.text, block=i,
+                  b.text, block=i,
                   detail=f"{len(questions)} of {len(real)} headings are questions.")
     titled = [(i, b) for i, b in multi if _is_title_case(b.text)]
     if len(multi) >= 3 and len(titled) / len(multi) >= 0.6:
         for i, b in titled:
             c.add("title_case_heading", "structure", "Title Case Heading", "low",
-                  "Sentence case reads as a person writing; capitalise only the first word "
-                  "and proper nouns.", b.text, block=i,
+                  b.text, block=i,
                   detail=f"{len(titled)} of {len(multi)} multi-word headings are in title case.")
     if len(real) >= 4 and words_total / len(real) < 80:
         c.add("heading_density", "structure", "Heading every few lines", "medium",
-              "Merge thin sections. A heading should earn a few paragraphs.",
               f"{len(real)} headings over {words_total} words", blocks=[i for i, _ in real],
               detail=f"One heading per {words_total // len(real)} words.")
 
@@ -347,8 +330,6 @@ def _list_tells(c, blocks, items, paragraphs, words_total):
         led = [(i, b) for i, b in members if b.meta.get("bold_lead")]
         if len(led) >= 3 and len(led) / len(members) >= 0.6:
             c.add("bold_lead_bullets", "structure", "Bold lead-in bullets", "high",
-                  "If each label needs a sentence, these are sub-headings with paragraphs. "
-                  "If not, a plain list will do.",
                   _snip(led[0][1].text, width=90),
                   block=led[0][0], blocks=[i for i, _ in led],
                   detail=f"{len(led)} of {len(members)} items open with a bold label.")
@@ -356,7 +337,7 @@ def _list_tells(c, blocks, items, paragraphs, words_total):
                  if b.meta.get("emoji_lead") or _EMOJI_RX.match(b.text.lstrip())]
         if len(emoji) >= 3:
             c.add("emoji_bullets", "structure", "Emoji bullets", "medium",
-                  "Use ordinary bullets.", _snip(emoji[0][1].text, width=90),
+                  _snip(emoji[0][1].text, width=90),
                   block=emoji[0][0], blocks=[i for i, _ in emoji],
                   detail=f"{len(emoji)} items start with an emoji.")
         if len(members) == 3 and len(lists) >= 3:
@@ -364,21 +345,16 @@ def _list_tells(c, blocks, items, paragraphs, words_total):
     threes = [m for m in lists.values() if len(m) == 3]
     if len(lists) >= 3 and len(threes) / len(lists) >= 0.6:
         c.add("lists_of_three", "structure", "Lists of exactly three", "medium",
-              "Let a list be as long as its contents: two, five, seven.",
               f"{len(threes)} of {len(lists)} lists have exactly three items",
               blocks=[i for m in threes for i, _ in m])
     led_paras = [(i, b) for i, b in paragraphs if b.meta.get("bold_lead")]
     if len(led_paras) >= 3:
         c.add("bold_lead_paragraphs", "structure", "Bold lead-in paragraphs", "medium",
-              "A paragraph that opens with a bold label is a heading. Make it one, or "
-              "write the paragraph without the label.",
               _snip(led_paras[0][1].text, width=90),
               block=led_paras[0][0], blocks=[i for i, _ in led_paras])
     list_words = sum(len(b.text.split()) for _, b in items)
     if len(items) >= 8 and list_words / words_total >= 0.4:
         c.add("bullet_density", "structure", "Mostly bullets", "medium",
-              "Turn the lists that explain something into paragraphs; keep lists for "
-              "things a reader scans.",
               f"{len(items)} list items carry {list_words * 100 // words_total}% of the words",
               blocks=[i for i, _ in items])
 
@@ -391,8 +367,6 @@ def _rhythm_tells(c, prose, paragraphs):
     lengths = [len(b.text.split()) for _, b in paragraphs if len(b.text.split()) >= 8]
     if len(lengths) >= 5 and _cv(lengths) < 0.25:
         c.add("uniform_paragraphs", "structure", "Paragraphs all the same length", "medium",
-              "Let paragraph length follow the content: a one-line paragraph next to a "
-              "long one is normal.",
               f"{len(lengths)} paragraphs of {min(lengths)}-{max(lengths)} words",
               blocks=[i for i, b in paragraphs if len(b.text.split()) >= 8],
               detail=f"Coefficient of variation {_cv(lengths):.2f} (under 0.25 is very even).")
@@ -400,7 +374,6 @@ def _rhythm_tells(c, prose, paragraphs):
                     if len(s.split()) >= 5]
     if len(sent_lengths) >= 8 and _cv(sent_lengths) < 0.3:
         c.add("uniform_sentences", "structure", "Sentences all the same length", "medium",
-              "Mix short sentences with long ones.",
               f"{len(sent_lengths)} sentences, mean {statistics.fmean(sent_lengths):.0f} words",
               blocks=[i for i, _ in prose],
               detail=f"Coefficient of variation {_cv(sent_lengths):.2f} (under 0.30 is very even).")
@@ -436,6 +409,5 @@ def _faq_tells(c, blocks, headings):
             example = example or _snip(b.text)
     if restated >= 2 or (restated and restated == answers):
         c.add("faq_restates_body", "structure", "FAQ that repeats the article", "medium",
-              "Keep only the questions the article did not already answer, or drop the block.",
               example, block=start, blocks=involved,
               detail=f"{restated} of {answers} answers reuse wording from the body above.")

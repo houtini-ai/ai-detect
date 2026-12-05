@@ -6,11 +6,10 @@ def _get_patterns(text):
 
 def test_no_false_positives_for_common_nouns():
     patterns = _get_patterns("It has three new features and two email addresses.")
-    assert "missing_contraction" not in patterns
     assert "formal_verb" not in patterns
 
-def test_missing_contraction_detected():
-    assert "missing_contraction" in _get_patterns("It has been improved.")
+def test_contractions_are_not_a_pattern():
+    assert "missing_contraction" not in _get_patterns("It has been improved.")
 
 def test_formal_verb_comprehensive():
     assert "formal_verb" in _get_patterns("The base offers comprehensive software support.")

@@ -399,7 +399,7 @@ def _summarise(data, include_all_sentences=False):
         "structure_and_style": {
             "note": tells.get("note", ""),
             "counts": tells.get("summary", {}).get("counts", {}),
-            "tells": [{k: t[k] for k in ("id", "label", "severity", "example", "suggestion", "detail")}
+            "tells": [{k: t[k] for k in ("id", "label", "severity", "example", "detail")}
                       for t in (tells["structure"] + tells["visual"])[:25]],
         },
         "scan_id": data.get("scan_id"),
@@ -458,7 +458,7 @@ async def detect_ai_text(
         perplexity: Add a GPT-2 perplexity and burstiness readout (548 MB on first use).
 
     Returns the mean sentence score and verdict, the document score with a stated
-    confidence, AI-flagged sentences with pattern diagnostics and rewrite suggestions,
+    confidence, AI-flagged sentences with the patterns that matched,
     structure-and-style tells (a separate signal), and dashboard_url.
 
     May trigger a model download: if the model is not on disk this returns at once with

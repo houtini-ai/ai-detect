@@ -163,7 +163,7 @@ def test_clicking_a_table_row_shows_its_detail_and_marks_the_row(page, five_read
 def test_side_tabs_fit_their_panel_at_1440(page, five_ready):
     scan(page, FIVE, perplexity=True)
     side = page.locator(".side")
-    for name in ("sentence", "tells", "rewrite", "models", "signals"):
+    for name in ("sentence", "flagged", "tells", "models", "signals"):
         page.click(f'.side [role="tab"][data-p="{name}"]')
         assert audit(page) == [], name
         # Nothing in the panel is wider than the panel: it has no sideways scroll.

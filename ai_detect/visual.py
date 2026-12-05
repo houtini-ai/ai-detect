@@ -30,9 +30,9 @@ _STOCK_RX = re.compile(
     re.IGNORECASE)
 
 
-def _tell(id, label, severity, suggestion, example, rect, detail="", rects=None):
+def _tell(id, label, severity, example, rect, detail="", rects=None):
     return {"id": id, "family": "visual", "label": label, "severity": severity,
-            "block": None, "blocks": [], "example": example, "suggestion": suggestion,
+            "block": None, "blocks": [], "example": example,
             "detail": detail, "rect": rect, "rects": rects or ([rect] if rect else [])}
 
 
@@ -59,14 +59,11 @@ def find_visual_tells(visual, document=None):
         if len(traits) == 3:
             tells.append(_tell(
                 "gradient_hero", "Gradient hero, centred headline, two buttons", "high",
-                "Lead with something specific to this product: a real screenshot, a number, "
-                "one clear action.",
                 hero.get("heading", ""), hero["rect"],
                 "Buttons: " + ", ".join(hero.get("button_labels", []))))
         elif hero.get("centred") and hero.get("buttons") == 2:
             tells.append(_tell(
                 "centred_hero", "Centred headline with two buttons", "medium",
-                "The default landing-page opening. One action is usually enough.",
                 hero.get("heading", ""), hero["rect"],
                 "Buttons: " + ", ".join(hero.get("button_labels", []))))
 
@@ -84,8 +81,6 @@ def find_visual_tells(visual, document=None):
                 "card_grid_of_three",
                 "Three identical cards" + (" (icon, heading, blurb)" if iconed == 3 else ""),
                 "high" if iconed == 3 else "medium",
-                "Three matched cards is the default feature section. Show the one thing "
-                "that matters at full width, or let the items differ in size.",
                 names, group["rect"],
                 f"Blurbs of {min(blurbs)}-{max(blurbs)} words each."
                 + (" All three the same length." if even else ""),
@@ -93,8 +88,6 @@ def find_visual_tells(visual, document=None):
         elif iconed == len(items) and group["count"] in (4, 6, 8, 9):
             tells.append(_tell(
                 "icon_feature_grid", f"Grid of {group['count']} icon-heading-blurb blocks", "medium",
-                "A grid of equal icon blocks reads as filler. Keep the ones with a real "
-                "claim and give them room.",
                 names, group["rect"], f"Blurbs of {min(blurbs)}-{max(blurbs)} words each.",
                 rects=[it["rect"] for it in items]))
 
@@ -106,7 +99,6 @@ def find_visual_tells(visual, document=None):
         if cv < 0.15 or (centred == len(sections) and cv < 0.3):
             tells.append(_tell(
                 "uniform_section_rhythm", "Every section the same height", "medium",
-                "Let sections take the space their content needs.",
                 f"{len(sections)} sections, {min(heights)}-{max(heights)} px tall",
                 _union([s["rect"] for s in sections]),
                 f"Height variation {cv:.2f}; {centred} of {len(sections)} have a centred heading.",
@@ -119,8 +111,6 @@ def find_visual_tells(visual, document=None):
         if m:
             tells.append(_tell(
                 "ai_image_candidate", "Possible AI-generated image", "low",
-                "Check where the image came from. A photo or screenshot of the real thing "
-                "is stronger.",
                 image.get("alt") or image.get("src", "").rsplit("/", 1)[-1], image["rect"],
                 f"Flagged only because its file name, alt text or caption contains "
                 f"\"{m.group(0)}\". This is a lead, not a finding."))
@@ -129,7 +119,6 @@ def find_visual_tells(visual, document=None):
         if m:
             tells.append(_tell(
                 "stock_image_candidate", "Possible stock image", "low",
-                "A stock picture says nothing about the subject. Use your own, or none.",
                 image.get("alt") or image.get("src", "").rsplit("/", 1)[-1], image["rect"],
                 f"Flagged only because its address or alt text contains \"{m.group(0)}\"."))
 
@@ -153,13 +142,12 @@ def _block_shape_tells(document):
         if len(members) >= 7:
             out.append(_tell(
                 "wall_of_bullets", f"Wall of {len(members)} bullets", "medium",
-                "Group them, cut the weak ones, or write the important three as a paragraph.",
                 members[0].text[:90], _union(rects), rects=rects))
         icons = [b for b in members if b.meta.get("icon_lead") or b.meta.get("emoji_lead")]
         if len(icons) >= 3:
             out.append(_tell(
                 "icon_bullets", "Icon or emoji bullets", "medium",
-                "Ordinary bullets read as a person's list.", icons[0].text[:90],
+                icons[0].text[:90],
                 _union([b.meta["rect"] for b in icons]),
                 f"{len(icons)} items start with an icon or emoji.",
                 rects=[b.meta["rect"] for b in icons]))

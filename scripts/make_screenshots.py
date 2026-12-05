@@ -203,7 +203,7 @@ def capture(url):
             if page.locator(".card[data-t]").count():
                 page.click(".card[data-t] >> nth=0")
             shot("tells-panel")
-            page.click('.side [data-p="rewrite"]'); shot("rewrite-panel")
+            page.click('.side [data-p="flagged"]'); shot("flagged-panel")
             page.click('.side [data-p="models"]'); shot("models-panel")
             page.click('.side [data-p="signals"]'); shot("signals-perplexity")
             go("#/compare", "#compare-form")

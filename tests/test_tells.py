@@ -167,8 +167,9 @@ def test_faq_restates_body_clean():
 def test_tell_structure():
     doc = parse_text("A beacon — fast.")
     t = find_tells(doc)["tells"][0]
-    for k in ("id", "family", "label", "severity", "block", "blocks", "example", "suggestion", "detail"):
+    for k in ("id", "family", "label", "severity", "block", "blocks", "example", "detail"):
         assert k in t
+    assert "suggestion" not in t  # issue #2: tells describe, they don't prescribe
 
 def test_summary_structure():
     doc = parse_text("A beacon — fast.")

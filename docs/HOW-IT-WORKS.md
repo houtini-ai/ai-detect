@@ -12,7 +12,7 @@ Two original diagrams and the reasoning behind them, for whoever writes the READ
 2. **One document.** Whatever came in is parsed into blocks: headings, paragraphs, list items, tables, captions. Prose blocks are split into sentences. Consecutive sentences are also packed into passages of about 200 words.
 3. **Four signals, kept apart.**
    - *Model scores.* A classifier trained to tell human from machine text scores every sentence and every passage. One model, or up to five as an ensemble.
-   - *Sentence patterns.* Rules that explain a flagged sentence in plain terms (a missing contraction, a formal verb) and suggest a rewrite.
+   - *Sentence patterns.* Rules that name what a flagged sentence leans on (a formal verb, a stock transition, a vague quantity). They describe; they don't suggest a rewrite.
    - *Structure and style tells.* Page-level habits: everything in threes, sections that close with a summary line, bold lead-in bullets, even paragraph lengths. On a fetched page, layout shapes too, outlined on a screenshot.
    - *Perplexity and burstiness.* Optional. How predictable each sentence is to a small language model, and how much that varies.
 4. **One report**, shown by the command line, the MCP server and the web UI, and exportable.

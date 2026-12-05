@@ -161,7 +161,7 @@ function markSentence(s) {
   const spans = (s.diagnostics || []).filter((d) => d.end > d.start).sort((x, y) => x.start - y.start);
   for (const d of spans) {
     if (d.start < at) continue;
-    out += esc(s.sentence.slice(at, d.start)) + `<mark title="${esc(d.pattern.replace(/_/g, ' ') + ': ' + d.suggestion)}">${esc(s.sentence.slice(d.start, d.end))}</mark>`;
+    out += esc(s.sentence.slice(at, d.start)) + `<mark title="${esc(d.pattern.replace(/_/g, ' '))}">${esc(s.sentence.slice(d.start, d.end))}</mark>`;
     at = d.end;
   }
   return out + esc(s.sentence.slice(at));
@@ -203,14 +203,14 @@ function pageView(r, tells) {
   <p class="hint">Outlined regions are numbered to match the Tells panel. Red: page shape. Amber: structure and style.${r.page.clipped_at ? ' The screenshot stops at ' + r.page.clipped_at + ' px.' : ''}</p>`;
 }
 const tellCard = (t) => `<div class="card click" data-t="${t.n}"><div><b>${t.n + 1}. ${esc(t.label)}</b><span class="sev ${esc(t.severity)}">${esc(t.severity)}</span></div>
-  ${t.example ? `<q>${esc(t.example)}</q>` : ''}<div class="fix">${esc(t.suggestion)}</div>${t.detail ? `<div class="hint">${esc(t.detail)}</div>` : ''}</div>`;
+  ${t.example ? `<q>${esc(t.example)}</q>` : ''}${t.detail ? `<div class="hint">${esc(t.detail)}</div>` : ''}</div>`;
 function sentenceCard(r, s) {
   if (!s) return '<p class="empty">Click a sentence to see why it scored the way it did.</p>';
   const rows = r.models.map((m) => `<dt>${esc(m)}${s.flags && s.flags[m] ? ' <span class="sev high">flag</span>' : ''}</dt><dd>${pct(s.calibrated ? s.calibrated[m] : s.scores[m])} <span class="hint">raw ${pct(s.scores[m])}</span></dd>`).join('');
   return `<div class="card"><q>${esc(s.sentence)}</q></div>
   <h2>Model scores</h2><dl class="kv">${rows}${r.models.length > 1 ? `<dt>Combined (calibrated mean)</dt><dd>${pct(score(s))}</dd><dt>Agreement</dt><dd>${s.agreement} of ${r.models.length}</dd>` : ''}${s.perplexity != null ? `<dt>GPT-2 perplexity</dt><dd>${s.perplexity}</dd>` : ''}</dl>
   <h2 style="margin-top:18px">Why</h2>${(s.why || []).map((w) => `<div class="card">${esc(w)}</div>`).join('') || '<p class="hint">Nothing specific: the score comes from the model alone.</p>'}
-  ${(s.diagnostics || []).length ? `<h2 style="margin-top:18px">Rewrite</h2>${s.diagnostics.map((d) => `<div class="card"><b>${esc(d.match)}</b><div class="fix">${esc(d.suggestion)}</div></div>`).join('')}` : ''}`;
+  ${(s.diagnostics || []).length ? `<h2 style="margin-top:18px">Patterns</h2>${s.diagnostics.map((d) => `<div class="card"><b>${esc(d.match)}</b> <span class="hint">${esc(d.pattern.replace(/_/g, ' '))}</span></div>`).join('')}` : ''}`;
 }
 function sidePanels(r, tells) {
   const flagged = r.sentences.filter((s) => score(s) != null && (score(s) >= 0.5 || (s.diagnostics || []).length)).sort((a, b) => score(b) - score(a));
@@ -227,7 +227,7 @@ function sidePanels(r, tells) {
   return {
     sentence: sentenceCard(r, null),
     tells: `<p class="hint">${esc(r.tells.note)}</p>${tells.length ? `<p class="hint mono">${sum.total || tells.length} hits, ${sum.distinct || ''} kinds${sum.per_1000_words ? ', ' + sum.per_1000_words + ' per 1,000 words' : ''}</p>` + tells.map(tellCard).join('') : '<p class="empty">No structure or style tells found.</p>'}`,
-    rewrite: flagged.length ? flagged.map((s) => `<div class="card click" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).map((d) => `<div class="fix"><b>${esc(d.match)}</b>: ${esc(d.suggestion)}</div>`).join('') || '<div class="hint">No pattern matched. Try contracting the verbs and naming the specific thing.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
+    flagged: flagged.length ? flagged.map((s) => `<div class="card click" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).map((d) => `<div class="hint"><b>${esc(d.match)}</b>: ${esc(d.pattern.replace(/_/g, ' '))}</div>`).join('') || '<div class="hint">No pattern matched: the score comes from the model alone.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
     models: models + (r.ensemble ? `<p class="hint">${esc(r.ensemble.note)}</p>` : '') + `<p class="hint">${esc((r.operating_point || {}).note || '')}</p>`,
     signals: `<h2>Sentence length</h2><dl class="kv"><dt>Mean words</dt><dd>${tm.mean ?? ''}</dd><dt>Variation (CV)</dt><dd>${tm.cv ?? ''}</dd><dt>Reading</dt><dd>${esc(tm.verdict || '')}</dd></dl>
       <h2 style="margin-top:18px">Perplexity and burstiness</h2>${p ? `<dl class="kv"><dt>Document perplexity</dt><dd>${p.document}</dd><dt>Mean per sentence</dt><dd>${p.mean}</dd><dt>Burstiness (spread)</dt><dd>${p.burstiness}</dd><dt>Burstiness (CV)</dt><dd>${p.burstiness_cv}</dd></dl><p class="hint">${esc(p.note)}</p>` : '<p class="hint">Not run. Tick "Perplexity and burstiness" on the scan form.</p>'}
@@ -248,7 +248,7 @@ async function resultPage(id) {
       <span class="hint mono">${esc(r.models.join(' + '))} · ${r.words} words · ${esc(r.created || '')}</span><span class="sp"></span>
       <a class="ghost" href="/api/scans/${esc(id)}/export.html" style="text-decoration:none">Report (HTML)</a><a class="ghost" href="/api/scans/${esc(id)}/export.csv" style="text-decoration:none">CSV</a><a class="ghost" href="/api/scans/${esc(id)}/export.json" style="text-decoration:none">JSON</a><button class="ghost danger" id="del">Delete</button></div>
     <div class="work"><div id="left"></div>
-      <aside class="side" aria-label="Details"><div class="tabs" role="tablist">${['sentence', 'tells', 'rewrite', 'models', 'signals'].map((t, i) => `<button role="tab" data-p="${t}" aria-selected="${i === 0}">${t[0].toUpperCase() + t.slice(1)}${t === 'tells' ? ` <span class="mono">${tells.length}</span>` : ''}</button>`).join('')}</div><div id="panel"></div></aside></div></section>`;
+      <aside class="side" aria-label="Details"><div class="tabs" role="tablist">${['sentence', 'flagged', 'tells', 'models', 'signals'].map((t, i) => `<button role="tab" data-p="${t}" aria-selected="${i === 0}">${t[0].toUpperCase() + t.slice(1)}${t === 'tells' ? ` <span class="mono">${tells.length}</span>` : ''}</button>`).join('')}</div><div id="panel"></div></aside></div></section>`;
   const left = $('#left'), panel = $('#panel');
   const views = { text: () => docView(r), table: () => tableView(r), page: () => pageView(r, tells) };
   const tab = (name) => { $$('.side [role=tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.p === name)); panel.innerHTML = panels[name]; };

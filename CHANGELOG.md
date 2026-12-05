@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Removed
+- **Fix suggestions, everywhere** ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). ai-detect highlights machine-style writing; it no longer tells you how to rewrite it. Sentence-pattern findings are now `{pattern, match, start, end}`, and structure, style and visual tells have no `suggestion` key. The CLI drops its `->` advice lines and the `: try ...` after each pattern; the CSV export's `suggestions` column is now `matches` (the matched words); the HTML report's tells table shows Detail in place of Suggestion. **This changes the MCP result shape**: a client that read `suggestion` from `flagged_sentences[].diagnostics` or `structure_and_style.tells` will find it missing.
+- **The `missing_contraction` pattern.** Plenty of people write "it is", and the pattern only existed to suggest the contraction.
+- **The dashboard's Rewrite tab**, replaced by a **Flagged** tab: the same list of sentences (calibrated score of 50% or more, or any pattern hit), each with the patterns it matched and nothing to change them to. The Sentence tab's "Rewrite" section is now "Patterns".
+
 ### Fixed
 - **MCP errors arrived with no reason.** With version 2 of the MCP Python SDK, which `mcp>=1.10,<3` resolves to on a fresh install, a tool's error text reaches the client only when the tool raises the SDK's `ToolError`. ai-detect raised `ValueError`, `RuntimeError` and `OSError`, so every failure (an unknown model, a missing file, URL input without Playwright, a failed job) reached the client as `Error executing tool <name>` and nothing more. Those three are now re-raised as `ToolError` at the tool boundary, so the message gets through; anything else is still treated by the SDK as a crash and logged. Checked against SDK 2.3.0 and 1.10.1.
 
@@ -11,6 +16,8 @@
 ### Docs
 - GPU routes rewritten with measurements from Windows 11 on two RTX 4090s, 5 Dec 2026. `desklib` was about fourteen times faster on CUDA: 158 ms against 2,312 ms for 64 sentences, both on PyTorch 2.14.1+cu130. The ONNX models gained little or nothing on DirectML, so the advice for them is to stay on the CPU. Install steps for a CUDA build of PyTorch, and why the npx route doesn't get one.
 - The README says what an MCP client sees when a call fails, and the Limits section lists which models have been run on a GPU.
+- All screenshots retaken on 5 Dec 2026 to show the Flagged tab. The worked example moved a little since 25 Nov (ensemble 13.7% to 13.4%, `gpttrace-150m` alone 6.3% to 4.7%); the code from before this change gives identical scores on the bundled examples (checked with `light`), and the patterns never feed the score, so the drift comes from the environment, not from this change. The README quotes the new run (`docs/eval-data/worked-example-2026-12-05.json`); `docs/MODEL-EVAL-2026-11.md` keeps the 25 Nov one.
+- `scripts/build_features_doc.py` read SDK 1.x field names (`inputSchema`, `readOnlyHint`) and failed under SDK 2.x. It reads either now.
 
 ### Tests
 - `tests/test_gpu_select.py`: the emptiest GPU is chosen, devices are matched by UUID rather than position, the CPU is used when a model fits on no GPU, `nvidia-smi` output is parsed, and `torch.cuda.mem_get_info` is never called.

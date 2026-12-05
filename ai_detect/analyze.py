@@ -6,7 +6,7 @@
 One report holds four separate signals, and they are never mixed:
 
 1. model scores  — per sentence and per passage, one model or an ensemble
-2. sentence patterns — the pattern layer's findings and rewrite suggestions
+2. sentence patterns — the pattern layer's findings (what matched, and where)
 3. structure and style tells — page-level habits (tells.py, visual.py)
 4. perplexity and burstiness — optional readout from a small language model
 
@@ -181,7 +181,7 @@ def _explain(sentence, report, tells_by_block, perplexity):
         model, p = next(iter(scores.items()))
         why.append(f"{model} gives it {p * 100:.0f}% AI.")
     for d in sentence.get("diagnostics", []):
-        why.append(f"{d['pattern'].replace('_', ' ')}: “{d['match']}” ({d['suggestion']}).")
+        why.append(f"{d['pattern'].replace('_', ' ')}: “{d['match']}”.")
     for t in tells_by_block.get(sentence["block"], []):
         if t["example"] and (t["example"].strip("…") in sentence["sentence"]
                              or sentence["sentence"] in t["example"]):
