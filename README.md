@@ -1,12 +1,24 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/houtini-ai/ai-detect/main/assets/logo.png" width="180" height="180" alt="The Houtini H logo with ai-detect underneath" />
+  <img src="https://raw.githubusercontent.com/houtini-ai/ai-detect/main/assets/logo.png" width="120" height="120" alt="ai-detect" />
 </div>
 
 # ai-detect - an AI text detector that runs on your own machine
 
+[![npm version](https://img.shields.io/npm/v/@houtini/ai-detect.svg?style=flat-square)](https://www.npmjs.com/package/@houtini/ai-detect)
+[![MCP Registry](https://img.shields.io/badge/MCP-Registry-blue?style=flat-square)](https://registry.modelcontextprotocol.io)
+[![Known Vulnerabilities](https://snyk.io/test/github/houtini-ai/ai-detect/badge.svg)](https://snyk.io/test/github/houtini-ai/ai-detect)
+[![Socket Badge](https://socket.dev/api/badge/npm/package/@houtini/ai-detect)](https://socket.dev/npm/package/@houtini/ai-detect)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg?style=flat-square)](https://github.com/houtini-ai/ai-detect/blob/main/LICENSE)
+
 I built ai-detect because I wanted to see, sentence by sentence, what AI detectors react to in my own published work. I didn't want to paste that work into somebody else's website to find out. So it runs open detector models locally, and the text you scan never leaves your machine.
 
 You get a verdict for the whole document, a score for every sentence, the patterns behind the flagged ones, and a separate list of page-level "structure and style" tells (habits that are common in machine-written copy). There are three ways in: a command-line tool, an MCP server for Claude, and a web dashboard on 127.0.0.1. It's MIT licensed.
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/@houtini-ai/ai-detect">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@houtini-ai/ai-detect/badge" alt="ai-detect MCP server" />
+  </a>
+</p>
 
 ![A result page in the dashboard: the verdict "Likely human", a document score of 13.3% with high confidence, 1 of 151 sentences flagged, the note "All 5 models agree.", the scanned text shaded by score, and a side panel with five models' scores for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-ensemble-light.png)
 
@@ -193,21 +205,23 @@ ai-detect serve
 
 That opens your browser at `http://127.0.0.1:8765`, or the next free port if that one is busy. `--port N` picks the port and `--no-browser` stops it opening a browser. The dashboard also starts by itself the first time an MCP tool runs.
 
-It listens on 127.0.0.1 only. Requests with any other Host header get a 403 and cross-site writes are refused. It makes no external requests: even its fonts are bundled and served from your machine. There are light and dark themes (your choice is remembered), keyboard access to every control, and a layout that stacks under 980 px.
+It listens on 127.0.0.1 only. Requests with any other Host header get a 403 and cross-site writes are refused. It makes no external requests: even its fonts are bundled and served from your machine. There's a light theme and a dark one (your choice is remembered), every control works from the keyboard, and it fits a phone screen.
 
 The screenshots below are from scans made on 28 Dec 2026, on CPU. Most show one Substack article, which is the worked example in the sections below.
 
 ### Scan
 
-![The scan form: the URL tab is selected and the model picker lists each model with its size, RAID rank and download state](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/scan-form-light.png)
+![The scan form: the Web page tab is selected and the model list is open, showing each model's size, RAID rank and download state](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/scan-form-light.png)
 
-Paste text, drop a `.txt`, `.md` or `.html` file on the box, type a URL, or pick a file. Tick anything from one to five models. There are two options: perplexity, and loading models one at a time. While a scan runs you see a download bar for any model that isn't on disk yet, then loading and scoring progress for each model.
+Paste text, drop a `.txt`, `.md` or `.html` file on the box, type a web address, or pick a file. The form uses the last models you chose: Change opens the list, and you can tick anything from one to five. There are two options: perplexity, and loading models one at a time. While a scan runs you see a download bar for any model that isn't on disk yet, then loading and scoring progress for each model.
 
 ### Result
 
 ![Result of a single-model scan with the default, gpttrace-150m: the verdict "Likely human", a document score of 4.5% with high confidence, 10 of 151 sentences flagged, the text shaded by score, and the detail for one sentence](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/result-single-model-light.png)
 
-The verdict comes first: the label, the calibrated document score, the confidence, how many sentences were flagged, and a bar of words reading as AI, uncertain or human. Notes sit underneath.
+The verdict comes first, then the calibrated document score, the confidence, how many sentences were flagged, and a bar showing how the words read. Notes sit underneath.
+
+When there isn't enough to go on, the verdict says so. Under about 150 words it reads "Not enough text to tell", and if several models split it reads "The models disagree". The score is still there, in smaller type. The command line and the MCP server also keep the plain label (`assessment.label`) alongside that wording (`assessment.headline`).
 
 ![Schematic of a result page in six numbered parts. The figures in it are illustrative, not from a scan](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/diagrams/result-anatomy.png)
 
@@ -219,8 +233,8 @@ There are three views of the document:
 
 | View | Shows |
 |---|---|
-| **Text** | Sentences shaded amber to red by calibrated score, with an underline that changes by band. Pattern matches are underlined |
-| **Sentences** | A table with one column per model, agreement dots and the combined score |
+| **Text** | Sentences scoring 40% or more are shaded, stronger colour for a higher score, with an underline that changes by band. Pattern matches have a dotted underline. Show weak signals adds the 20 to 39% band |
+| **Sentences** | A table with one column per model, dots for how many models agree, and the combined score |
 | **Page** | URL scans only: the screenshot with tells outlined and numbered |
 
 ![The Sentences view in the dark theme: a table with one calibrated column per model, agreement dots and the combined score](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/ensemble-sentences-table-dark.png)
@@ -247,7 +261,7 @@ From a result you can export an HTML report, a CSV or JSON, and delete the scan.
 
 ### Compare
 
-![The Compare page with the two bundled example files scanned by five models: "Likely AI" at 83.7% on one side and "Uncertain" at 55.4% on the other, with a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
+![The Compare page with the two bundled example files scanned by five models: both read "Not enough text to tell", with document scores of 83.7% and 55.4%, with a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
 
 There are two boxes, each taking text or one URL, so you can check a draft against an edit. You get both verdicts side by side and a table with before, after and change for each row:
 
@@ -806,13 +820,13 @@ If you're coming from a hosted detector such as GPTZero, you keep your text on y
 ```bash
 pip install ".[all]"
 pip install ".[dev]"
-python -m pytest --ignore=tests/ui     # 266 tests
-python -m pytest tests/ui              # 52 browser tests
+python -m pytest --ignore=tests/ui     # 273 tests
+python -m pytest tests/ui              # 57 browser tests
 python scripts/release_check.py
 ```
 
-- The 266 tests need no model and no network, except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model isn't downloaded.
-- The 52 browser tests cover every dashboard control and error path, and the layout by bounding box, with a fake backend and a simulated download. They're skipped without Playwright.
+- The 273 tests need no model and no network, except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model isn't downloaded.
+- The 57 browser tests cover every dashboard control and error path, and the layout by bounding box, with a fake backend and a simulated download. They're skipped without Playwright.
 - `scripts/release_check.py` checks versions, lint and tests, scans the branch history for secrets, checks the npm tarball, and runs an install-and-scan smoke test.
 
 Where things live:
@@ -834,6 +848,7 @@ Where things live:
 A few things only a maintainer needs:
 
 - **Scripts.** `scripts/check_env.py` prints what is installed. `scripts/eval_models.py` and `scripts/calibrate_ensemble.py` produce the evaluation and the operating points. `scripts/make_screenshots.py` regenerates the screenshots. `scripts/build_features_doc.py` regenerates `docs/FEATURES.md` from `docs/features.template.md`, so re-run it after a code change. `scripts/smoke_mcp.mjs` starts an MCP command the way a client does and runs one scan.
+- **Design.** The dashboard follows [`docs/DESIGN.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/DESIGN.md), the guide shared by Houtini's own tools.
 - **Python API.** `from ai_detect import classify_text`, and `ai_detect.analyze.analyze`, `load_source` and `compare`.
 - **MCP details.** It works with MCP Python SDK 1.x and 2.x, and the pin is `mcp>=1.10,<3`. `python -m ai_detect.server` starts the server too. While a scan runs the server sends progress notifications if the client supplied a `progressToken`. `ai-detect serve` has a hidden `--exit-with-parent` flag, which the MCP server uses.
 - **Model quirks.** The two GPTTrace models put their input through a normaliser that strips invisible characters and Cyrillic and Greek look-alikes. `tabularis` applies NFKC normalisation. `conpara`'s checkpoint is a pickled state dict, and ai-detect loads it with `weights_only=True` and an allow-list of numpy array types.

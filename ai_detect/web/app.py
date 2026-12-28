@@ -21,7 +21,7 @@ from starlette.routing import Route
 
 from .. import downloads, history, report as exports
 from .._version import __version__
-from ..analyze import analyze, compare, load_source
+from ..analyze import analyze, compare, headline, load_source
 from ..models import DEFAULT_MODEL, MODELS, REGISTRY
 
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
@@ -347,7 +347,9 @@ async def api_scan(request):
     if request.method == "DELETE":
         history.delete(scan_id)
         return JSONResponse({"deleted": scan_id})
-    return JSONResponse(history.load(scan_id))
+    report = history.load(scan_id)
+    a = report.get("assessment", {})  # scans saved before 2.1.0 have no headline
+    return JSONResponse({**report, "assessment": {**a, "headline": headline(a)}})
 
 
 @_api

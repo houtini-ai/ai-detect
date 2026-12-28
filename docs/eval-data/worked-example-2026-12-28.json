@@ -6,8 +6,8 @@
  "version": "2.1.0",
  "default_model": "gpttrace-150m",
  "single": {
-  "scan_id": "20261228-091446-9b8c61",
-  "created": "2026-12-28T09:14:46",
+  "scan_id": "20261228-101517-a497b9",
+  "created": "2026-12-28T10:15:17",
   "models": [
    "gpttrace-150m"
   ],
@@ -108,8 +108,8 @@
   }
  },
  "ensemble": {
-  "scan_id": "20261228-091553-61b5d2",
-  "created": "2026-12-28T09:15:53",
+  "scan_id": "20261228-101625-e21c21",
+  "created": "2026-12-28T10:16:25",
   "models": [
    "gpttrace-150m",
    "desklib",

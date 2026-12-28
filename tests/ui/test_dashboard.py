@@ -22,6 +22,13 @@ def row_for(page, model_id):
     return page.locator("tbody tr", has_text=model_id).first
 
 
+def open_models(page):
+    """The model list sits behind the "Change" link on the Scan page."""
+    if page.get_attribute("#models-box", "open") is None:
+        page.click("#models-box summary")
+    page.wait_for_selector("#model-picker input", state="visible")
+
+
 def scan_url(page, site_url):
     page.goto(page.url.replace("#/", "#/").split("#")[0] + "#/")
     page.wait_for_selector("#scan-form")
@@ -69,6 +76,47 @@ def test_text_scan_shows_verdict_and_highlights(scanned):
     assert scanned.locator("span.s.h0").count() >= 1
     assert "%" in scanned.inner_text(".verdict .stat .v")
     assert unexpected(scanned) == []
+
+
+def test_short_text_says_so_instead_of_giving_a_verdict(scanned):
+    assert scanned.inner_text(".verdict .label") == "Not enough text to tell"
+    assert "Low" in scanned.inner_text(".verdict") and "Only" in scanned.inner_text(".notes")
+    size = "e => parseFloat(getComputedStyle(e).fontSize)"
+    assert scanned.locator(".stat .v").first.evaluate(size) < scanned.locator(".verdict .label").evaluate(size)
+    assert unexpected(scanned) == []
+
+
+def test_unscored_sentences_are_still_shown(page):
+    page.fill("#text", TEXT + " Not silent, though.")
+    page.click("#scan-form .primary")
+    page.wait_for_selector(".verdict .label", timeout=30000)
+    box = page.locator("span.s.skip").bounding_box()
+    assert box["width"] > 50 and box["height"] > 10        # it used to be clipped to one pixel
+    assert unexpected(page) == []
+
+
+def test_weak_signals_are_off_until_asked_for(page):
+    page.fill("#text", TEXT)
+    page.click("#scan-form .primary")
+    page.wait_for_selector(".doc", timeout=30000)
+    assert page.locator(".doc.weak").count() == 0 and page.locator(".band").count() == 3
+    page.check("#weak")
+    assert page.locator(".doc.weak").count() == 1 and page.locator(".band").count() == 4
+    page.reload()
+    page.wait_for_selector(".doc.weak")                    # the choice is remembered
+    assert unexpected(page) == []
+
+
+def test_light_is_the_default_theme(page):
+    assert page.get_attribute("html", "class") == "light"
+
+
+def test_phone_actions_sit_behind_one_button(scanned):
+    scanned.set_viewport_size({"width": 390, "height": 844})
+    assert scanned.is_hidden("#del")
+    scanned.click("#more")
+    assert scanned.is_visible("#del") and scanned.get_attribute("#more", "aria-expanded") == "true"
+    assert scanned.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 def test_click_sentence_opens_detail(scanned):
@@ -123,6 +171,7 @@ def test_exports_download(scanned):
 
 
 def test_ensemble_two_models_shows_agreement(page):
+    open_models(page)
     page.check("#model-picker input[value='light']")
     page.fill("#text", TEXT)
     page.click("#scan-form .primary")
@@ -132,11 +181,13 @@ def test_ensemble_two_models_shows_agreement(page):
     assert "combined" in page.inner_text("#left table thead").lower()
     page.goto(page.url.split("#")[0] + "#/")
     page.wait_for_selector("#scan-form")
+    open_models(page)
     page.uncheck("#model-picker input[value='light']")
     assert unexpected(page) == []
 
 
 def test_more_than_five_models_is_capped(page):
+    open_models(page)
     boxes = page.locator("#model-picker input[type='checkbox']")
     n = boxes.count()
     for i in range(n):
@@ -234,7 +285,8 @@ def test_compare_shows_delta_table(page):
     rows = {r.locator("td").nth(0).inner_text(): [r.locator("td").nth(1).inner_text().strip(),
                                                   r.locator("td").nth(2).inner_text().strip()]
             for r in page.locator("#compare-result table tbody tr").all()}
-    assert rows["Verdict"] == labels and labels[0] != labels[1]
+    assert rows["Verdict"] == labels == ["Not enough text to tell"] * 2   # both are under 150 words
+    assert scores[0] != scores[1]
     assert [float(v.rstrip("%")) for v in rows["Document score"]] == [float(v) for v in scores]
     assert "LIKELY" not in page.inner_text("#compare-result table")
     assert {"Document score, raw", "Mean sentence score, raw", "Sentences over 50%, raw"} <= set(rows)
@@ -338,7 +390,9 @@ def test_scan_with_missing_model_downloads_first(page, ctl):
     ctl["ready"].discard("gpttrace-1b")
     page.goto(page.url.split("#")[0] + "#/")
     page.wait_for_selector("#scan-form")
+    open_models(page)
     page.check("#model-picker input[value='gpttrace-1b']")
+    open_models(page)
     page.uncheck("#model-picker input[value='gpttrace-150m']")
     page.fill("#text", TEXT)
     page.click("#scan-form .primary")
@@ -348,7 +402,9 @@ def test_scan_with_missing_model_downloads_first(page, ctl):
     page.wait_for_selector(".verdict .label", timeout=60000)
     page.goto(page.url.split("#")[0] + "#/")
     page.wait_for_selector("#scan-form")
+    open_models(page)
     page.check("#model-picker input[value='gpttrace-150m']")
+    open_models(page)
     page.uncheck("#model-picker input[value='gpttrace-1b']")
     assert unexpected(page) == []
 

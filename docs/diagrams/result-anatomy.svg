@@ -1,52 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="t d" font-family="'Schibsted Grotesk','Segoe UI',system-ui,sans-serif">
-  <title id="t">Anatomy of an ai-detect result page</title>
-  <desc id="d">A schematic of the result screen with six numbered parts: the verdict, the document score and confidence, the breakdown bar, the view switch, the highlighted text, and the details panel.</desc>
-  <style>
-    .bg{fill:#fafafa}.fr{fill:#fff;stroke:#d4d4d8}.h{font-size:14px;font-weight:700;fill:#18181b}.p{font-size:12px;fill:#52525b}.s{font:500 26px Georgia,serif;fill:#18181b}
-    .k{font:600 10px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.08em;fill:#71717a}.n{font:500 20px 'JetBrains Mono',ui-monospace,Consolas,monospace;fill:#18181b}
-    .c{fill:#0f7a5a}.ct{font:700 12px 'JetBrains Mono',ui-monospace,Consolas,monospace;fill:#fff}.t{fill:#d4d4d8}.rule{stroke:#e4e4e7}.ld{stroke:#0f7a5a;stroke-width:1;fill:none}
-  </style>
-  <rect class="bg" width="960" height="600"/>
-  <rect class="fr" x="24" y="24" width="640" height="552" rx="8"/>
-  <!-- verdict strip -->
-  <text class="k" x="48" y="62">TITLE · SOURCE</text><text class="s" x="48" y="98">Uncertain</text>
-  <text class="k" x="270" y="72">DOCUMENT SCORE</text><text class="n" x="270" y="98">54%</text>
-  <text class="k" x="400" y="72">CONFIDENCE</text><text class="n" x="400" y="98">low</text>
-  <rect x="500" y="84" width="60" height="8" fill="#e0a43a"/><rect x="560" y="84" width="80" height="8" fill="#0f7a5a"/>
-  <line class="rule" x1="48" y1="120" x2="640" y2="120"/>
-  <!-- toolbar -->
-  <rect x="48" y="134" width="150" height="24" rx="5" fill="none" stroke="#a1a1aa"/><rect x="48" y="134" width="46" height="24" rx="5" fill="#18181b"/>
-  <text class="p" x="58" y="150" fill="#fff" style="fill:#fff">Text</text><text class="p" x="102" y="150">Sentences</text><text class="p" x="166" y="150">Page</text>
-  <rect x="520" y="134" width="120" height="24" rx="5" fill="none" stroke="#a1a1aa"/><text class="p" x="532" y="150">HTML · CSV · JSON</text>
-  <!-- text -->
-  <g><rect x="48" y="186" width="250" height="12" fill="#f3d6a4"/><rect x="302" y="186" width="96" height="12" class="t"/>
-     <rect x="48" y="206" width="180" height="12" class="t"/><rect x="232" y="206" width="166" height="12" fill="#f0a9a0"/>
-     <rect x="48" y="226" width="350" height="12" fill="#f0a9a0"/><rect x="48" y="246" width="210" height="12" class="t"/>
-     <rect x="48" y="286" width="350" height="12" class="t"/><rect x="48" y="306" width="120" height="12" class="t"/><rect x="172" y="306" width="226" height="12" fill="#f3d6a4"/>
-     <rect x="48" y="326" width="290" height="12" class="t"/><rect x="48" y="366" width="350" height="12" class="t"/><rect x="48" y="386" width="260" height="12" class="t"/>
-     <rect x="42" y="282" width="2" height="60" fill="#0f7a5a"/></g>
-  <!-- side panel -->
-  <line class="rule" x1="420" y1="176" x2="420" y2="552"/>
-  <text class="p" x="436" y="196" style="font-weight:700;fill:#18181b">Sentence</text><text class="p" x="500" y="196">Tells</text><text class="p" x="540" y="196">Rewrite</text><text class="p" x="592" y="196">Models</text>
-  <line x1="436" y1="204" x2="490" y2="204" stroke="#0f7a5a" stroke-width="2"/>
-  <text class="k" x="436" y="234">MODEL SCORES</text>
-  <g class="p"><text x="436" y="256">gpttrace-150m</text><text x="600" y="256">55%</text><text x="436" y="276">gpttrace-1b</text><text x="600" y="276">62%</text><text x="436" y="296">conpara</text><text x="600" y="296">48%</text><text x="436" y="316">agreement</text><text x="592" y="316">2 of 3</text></g>
-  <text class="k" x="436" y="350">WHY</text><rect x="436" y="362" width="200" height="10" class="t"/><rect x="436" y="380" width="160" height="10" class="t"/>
-  <text class="k" x="436" y="420">REWRITE</text><rect x="436" y="432" width="200" height="10" class="t"/><rect x="436" y="450" width="120" height="10" class="t"/>
-  <!-- callouts -->
-  <g><circle class="c" cx="40" cy="92" r="11"/><text class="ct" x="36" y="96">1</text></g>
-  <g><circle class="c" cx="262" cy="92" r="11"/><text class="ct" x="258" y="96">2</text></g>
-  <g><circle class="c" cx="492" cy="88" r="11"/><text class="ct" x="488" y="92">3</text></g>
-  <g><circle class="c" cx="40" cy="146" r="11"/><text class="ct" x="36" y="150">4</text></g>
-  <g><circle class="c" cx="40" cy="232" r="11"/><text class="ct" x="36" y="236">5</text></g>
-  <g><circle class="c" cx="428" cy="240" r="11"/><text class="ct" x="424" y="244">6</text></g>
-  <!-- legend -->
-  <g transform="translate(690 40)">
-    <text class="h" y="14">1  Verdict first</text><text class="p" y="32">Likely AI, Uncertain or Likely human.</text>
-    <text class="h" y="72">2  Score and confidence</text><text class="p" y="90">The document score, calibrated. Low</text><text class="p" y="106">confidence when the text is short, the</text><text class="p" y="122">score is near 50% or models disagree.</text>
-    <text class="h" y="162">3  Breakdown</text><text class="p" y="180">Share of words in sentences that read</text><text class="p" y="196">as AI, uncertain or human.</text>
-    <text class="h" y="236">4  Three views</text><text class="p" y="254">Text, a sentence table with one column</text><text class="p" y="270">per model, and the page screenshot.</text>
-    <text class="h" y="310">5  Highlighted text</text><text class="p" y="328">Amber to red by score, with an underline</text><text class="p" y="344">that changes too. The green bar marks</text><text class="p" y="360">the block a selected tell points at.</text>
-    <text class="h" y="400">6  Details</text><text class="p" y="418">Per-model scores for the sentence, the</text><text class="p" y="434">reasons, rewrite suggestions, the tells</text><text class="p" y="450">list, model facts, other signals.</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="'Schibsted Grotesk','Segoe UI',system-ui,sans-serif" role="img" aria-label="Schematic of a result page in six numbered parts">
+<rect x="0" y="0" width="960" height="600" rx="0" fill="#FAFAFA"/>
+<rect x="24" y="24" width="640" height="116" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="52" y="54" font-size="13" font-weight="400" fill="#5B5B66" text-anchor="start">Title of the page or file</text>
+<text x="52" y="84" font-size="26" font-weight="600" fill="#18181B" text-anchor="start">Likely human</text>
+<text x="252" y="54" font-size="13" font-weight="500" fill="#5B5B66" text-anchor="start">Document score</text>
+<text x="252" y="84" font-size="22" font-weight="600" fill="#18181B" text-anchor="start">14% AI</text>
+<text x="372" y="54" font-size="13" font-weight="500" fill="#5B5B66" text-anchor="start">Confidence</text>
+<text x="372" y="84" font-size="22" font-weight="600" fill="#18181B" text-anchor="start">High</text>
+<text x="478" y="54" font-size="13" font-weight="500" fill="#5B5B66" text-anchor="start">How the words read</text>
+<rect x="478" y="68" width="8" height="8" rx="2" fill="#D2451E"/>
+<rect x="488" y="68" width="34" height="8" rx="2" fill="#B77A0B"/>
+<rect x="524" y="68" width="112" height="8" rx="2" fill="#8E8E99"/>
+<text x="478" y="96" font-size="13" font-weight="400" fill="#5B5B66" text-anchor="start">AI, uncertain, human</text>
+<text x="52" y="122" font-size="13" font-weight="400" fill="#5B5B66" text-anchor="start">1 of 40 sentences looks machine-written</text>
+<rect x="24" y="156" width="56" height="32" rx="0" fill="#F3EEFF"/>
+<rect x="24" y="186" width="56" height="2" rx="0" fill="#6D28D9"/>
+<text x="52" y="177" font-size="13" font-weight="500" fill="#6D28D9" text-anchor="middle">Text</text>
+<text x="120" y="177" font-size="13" font-weight="500" fill="#3F3F46" text-anchor="middle">Sentences</text>
+<text x="182" y="177" font-size="13" font-weight="500" fill="#3F3F46" text-anchor="middle">Page</text>
+<rect x="532" y="156" width="132" height="32" rx="7" fill="#FFFFFF" stroke="#8E8E99"/>
+<text x="598" y="177" font-size="13" font-weight="500" fill="#18181B" text-anchor="middle">HTML, CSV, JSON</text>
+<rect x="24" y="204" width="388" height="372" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
+<rect x="428" y="204" width="236" height="372" rx="10" fill="#FFFFFF" stroke="#E4E4E7"/>
+<rect x="52" y="224" width="62" height="18" rx="2" fill="#FBDDA6"/>
+<text x="83" y="238" font-size="12.9" font-weight="400" fill="#18181B" text-anchor="middle">40 to 59%</text>
+<rect x="122" y="224" width="62" height="18" rx="2" fill="#F7BFA0"/>
+<text x="153" y="238" font-size="12.9" font-weight="400" fill="#18181B" text-anchor="middle">60 to 79%</text>
+<rect x="192" y="224" width="44" height="18" rx="2" fill="#EE9C97"/>
+<text x="214" y="238" font-size="12.9" font-weight="400" fill="#18181B" text-anchor="middle">80%+</text>
+<rect x="52" y="254" width="340" height="1" rx="0" fill="#E4E4E7"/>
+<rect x="52" y="274" width="220" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="280" y="274" width="112" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="52" y="298" width="120" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="180" y="298" width="212" height="10" rx="2" fill="#FBDDA6"/>
+<rect x="52" y="322" width="170" height="10" rx="2" fill="#FBDDA6"/>
+<rect x="230" y="322" width="162" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="52" y="346" width="200" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="52" y="386" width="340" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="52" y="410" width="90" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="150" y="410" width="242" height="10" rx="2" fill="#EE9C97"/>
+<rect x="52" y="434" width="280" height="10" rx="2" fill="#EE9C97"/>
+<rect x="52" y="474" width="340" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="52" y="498" width="250" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="146" y="405" width="250" height="20" rx="3" fill="none" stroke="#6D28D9" stroke-width="2"/>
+<rect x="436" y="212" width="64" height="28" rx="0" fill="#F3EEFF"/>
+<rect x="436" y="238" width="64" height="2" rx="0" fill="#6D28D9"/>
+<text x="468" y="231" font-size="13" font-weight="500" fill="#6D28D9" text-anchor="middle">Sentence</text>
+<text x="528" y="231" font-size="13" font-weight="500" fill="#3F3F46" text-anchor="middle">Flagged</text>
+<text x="576" y="231" font-size="13" font-weight="500" fill="#3F3F46" text-anchor="middle">Tells</text>
+<text x="624" y="231" font-size="13" font-weight="500" fill="#3F3F46" text-anchor="middle">Models</text>
+<rect x="428" y="240" width="236" height="1" rx="0" fill="#E4E4E7"/>
+<text x="448" y="268" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Model scores</text>
+<text x="448" y="292" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">gpttrace-150m</text>
+<text x="644" y="292" font-size="13" font-weight="400" fill="#18181B" text-anchor="end">82%</text>
+<text x="448" y="314" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">gpttrace-1b</text>
+<text x="644" y="314" font-size="13" font-weight="400" fill="#18181B" text-anchor="end">88%</text>
+<text x="448" y="336" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">conpara</text>
+<text x="644" y="336" font-size="13" font-weight="400" fill="#18181B" text-anchor="end">79%</text>
+<text x="448" y="358" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Agreement</text>
+<text x="644" y="358" font-size="13" font-weight="400" fill="#18181B" text-anchor="end">3 of 3</text>
+<text x="448" y="396" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Why</text>
+<rect x="448" y="408" width="190" height="10" rx="2" fill="#D4D4D8"/>
+<rect x="448" y="426" width="140" height="10" rx="2" fill="#D4D4D8"/>
+<text x="448" y="468" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Patterns</text>
+<rect x="448" y="480" width="92" height="22" rx="6" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="494" y="495" font-size="12.9" font-weight="400" fill="#5B5B66" text-anchor="middle">formal verb</text>
+<rect x="548" y="480" width="92" height="22" rx="6" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="594" y="495" font-size="12.9" font-weight="400" fill="#5B5B66" text-anchor="middle">filler adverb</text>
+<circle cx="24" cy="78" r="11" fill="#6D28D9"/>
+<text x="24" y="82.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="238" cy="78" r="11" fill="#6D28D9"/>
+<text x="238" y="82.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="464" cy="72" r="11" fill="#6D28D9"/>
+<text x="464" y="76.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<circle cx="24" cy="156" r="11" fill="#6D28D9"/>
+<text x="24" y="160.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<circle cx="24" cy="292" r="11" fill="#6D28D9"/>
+<text x="24" y="296.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">5</text>
+<circle cx="428" cy="264" r="11" fill="#6D28D9"/>
+<text x="428" y="268.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="690" y="48" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">1  Verdict first</text>
+<text x="690" y="68" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Likely AI, Uncertain or Likely human. Short</text>
+<text x="690" y="85" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">text says “Not enough text to tell”.</text>
+<text x="690" y="121" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">2  Score and confidence</text>
+<text x="690" y="141" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">The score for the whole document. The</text>
+<text x="690" y="158" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">confidence is low when text is short, the</text>
+<text x="690" y="175" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">score is near 50% or the models disagree.</text>
+<text x="690" y="211" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">3  How the words read</text>
+<text x="690" y="231" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Share of words in sentences that read as</text>
+<text x="690" y="248" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">AI, uncertain or human.</text>
+<text x="690" y="284" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">4  Three views</text>
+<text x="690" y="304" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Text, a table with one column per model,</text>
+<text x="690" y="321" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">and the page screenshot.</text>
+<text x="690" y="357" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">5  Highlighted text</text>
+<text x="690" y="377" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Stronger colour for a higher score, with an</text>
+<text x="690" y="394" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">underline that changes too. The selected</text>
+<text x="690" y="411" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">sentence has a purple outline.</text>
+<text x="690" y="447" font-size="15" font-weight="600" fill="#18181B" text-anchor="start">6  Details</text>
+<text x="690" y="467" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">Per-model scores for that sentence, the</text>
+<text x="690" y="484" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">reasons and the patterns it matched. Then</text>
+<text x="690" y="501" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="start">tells, model facts and other signals.</text>
 </svg>

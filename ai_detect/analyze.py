@@ -117,6 +117,22 @@ def _score_all(document, model_ids, device, low_memory, progress):
     return rows, passages
 
 
+def headline(assessment):
+    """The verdict in the words a person should read first.
+
+    ``label`` always follows the score. When the confidence is low because the
+    text is short, or because the models split, the score can't carry a verdict,
+    so the dashboard and the HTML report lead with the reason instead.
+    """
+    a = assessment or {}
+    if a.get("confidence") == "low":
+        if 0 < (a.get("words") or 0) < SHORT_TEXT_WORDS:
+            return "Not enough text to tell"
+        if any(n.startswith("The models disagree") for n in a.get("notes", [])):
+            return "The models disagree"
+    return a.get("label", "")
+
+
 def assess(report, n_models=1):
     """A plain verdict with a stated confidence and its reasons.
 
@@ -130,7 +146,7 @@ def assess(report, n_models=1):
                                                 report["document_ai_pct"])
     notes = []
     if words == 0:
-        return {"label": "No prose to score", "ai_pct": 0.0, "confidence": "none",
+        return {"label": "No prose to score", "headline": "No prose to score", "ai_pct": 0.0, "confidence": "none",
                 "basis": "document", "notes": ["Nothing long enough to score."],
                 "breakdown": {"ai": 0, "uncertain": 0, "human": 0}}
     distance = abs(pct - 50)
@@ -163,9 +179,10 @@ def assess(report, n_models=1):
     # Wider middle band than the legacy verdict(): near the operating point the
     # honest answer is that it cannot tell.
     label = "Likely AI" if pct > 60 else "Likely human" if pct < 40 else "Uncertain"
-    return {"label": label, "ai_pct": pct, "basis": "document",
-            "confidence": ("low", "moderate", "high")[level], "notes": notes,
-            "breakdown": breakdown, "words": words}
+    out = {"label": label, "ai_pct": pct, "basis": "document",
+           "confidence": ("low", "moderate", "high")[level], "notes": notes,
+           "breakdown": breakdown, "words": words}
+    return {**out, "headline": headline(out)}
 
 
 def _explain(sentence, report, tells_by_block, perplexity):

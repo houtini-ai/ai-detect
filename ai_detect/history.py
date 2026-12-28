@@ -98,6 +98,7 @@ def screenshot(scan_id):
 
 
 def _summary(report):
+    from .analyze import headline  # analyze loads the detectors, so not at import time
     a = report.get("assessment", {})
     tells = report.get("tells", {})
     return {
@@ -106,7 +107,7 @@ def _summary(report):
         "label": report.get("source", {}).get("label"),
         "title": report.get("source", {}).get("title"),
         "models": report.get("models", []),
-        "verdict": a.get("label"), "confidence": a.get("confidence"),
+        "verdict": a.get("label"), "headline": headline(a), "confidence": a.get("confidence"),
         # The figure the result page shows: each model read at its own
         # operating point. document_ai_pct and sentence_ai_pct are raw
         # probabilities when one model ran (raw_scale), calibrated means for

@@ -72,7 +72,8 @@ def to_html(report) -> str:
     created = report.get("created", "")
     words = report.get("words", "")
     assessment = report.get("assessment", {})
-    label = html.escape(str(assessment.get("label", "")))
+    from .analyze import headline  # analyze loads the detectors, so not at import time
+    label = html.escape(str(headline(assessment)))
     # The figure the verdict is read from, as on the dashboard's result page.
     raw_pct = report.get("document_ai_pct", "")
     doc_pct = assessment.get("ai_pct", raw_pct)
@@ -89,44 +90,39 @@ def to_html(report) -> str:
     perplexity = report.get("perplexity")
     op = report.get("operating_point")
 
+    # docs/DESIGN.md, sections 2, 4 and 10. The page is one file with nothing to
+    # fetch, so the Houtini typefaces are used if installed.
     css = (
-        ":root{--canvas:#fafafa;--panel:#f4f4f5;--text:#18181b;--muted:#6b6b76;--line:#e4e4e7;--accent:#0f7a5a}"
-        "@media(prefers-color-scheme:dark){:root{--canvas:#131316;--panel:#1a1a1e;--text:#fafafa;--muted:#a1a1aa;--line:#2e2e33;--accent:#b596f5}}"
-        "body{background:var(--canvas);color:var(--text);font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;max-width:860px;margin:0 auto;padding:40px 24px}"
-        "header{margin-bottom:24px}"
-        "header small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:12px}"
-        "h1{margin:6px 0 10px;font-size:28px}"
-        "header .meta{color:var(--muted);font-size:14px;margin:4px 0}"
-        "header .meta span{font-family:ui-monospace,monospace}"
-        ".verdict{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin:0 0 24px}"
-        ".verdict h2{margin:0 0 8px;font-size:22px}"
-        ".verdict .row{font-size:14px;margin:4px 0;color:var(--muted)}"
-        ".verdict .row b{color:var(--text);font-family:ui-monospace,monospace}"
-        ".verdict p{font-size:14px;margin:4px 0}"
-        ".bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:14px 0 6px}"
-        ".bar span{display:inline-block;height:100%}"
-        ".legend{font-size:13px;color:var(--muted);font-family:ui-monospace,monospace}"
-        "section{margin:0 0 28px}"
-        "section h2{font-size:18px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 14px}"
-        "table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}"
-        "th,td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}"
-        "th{color:var(--muted);font-weight:600}"
-        "td.num{font-family:ui-monospace,monospace}"
-        ".text{font-family:Georgia,serif;font-size:17px}"
-        ".text p{margin:0 0 10px}"
-        "h3{font-size:20px;margin:18px 0 8px}"
-        ".s{padding:1px 3px;border-radius:3px}"
-        ".s0{background:transparent}"
-        ".s1{background:rgba(217,119,6,.10)}"
-        ".s2{background:rgba(217,119,6,.22)}"
-        ".s3{background:rgba(220,38,38,.22)}"
-        ".s4{background:rgba(220,38,38,.38)}"
+        ":root{--canvas:#fafafa;--surface:#fff;--text:#18181b;--body:#3f3f46;--muted:#5b5b66;--line:#e4e4e7;"
+        "--h1:#fdf3d9;--h2:#fbdda6;--h3:#f7bfa0;--h4:#ee9c97;--hl:#8a3b22;--ai:#d2451e;--mid:#b77a0b;--human:#8e8e99}"
+        "@media(prefers-color-scheme:dark){:root{--canvas:#09090b;--surface:#141417;--text:#fafafa;--body:#c9c9d1;--muted:#a1a1ac;--line:#27272a;"
+        "--h1:#29241a;--h2:#453413;--h3:#5c321d;--h4:#702b2b;--hl:#f0a58c;--ai:#f0704a;--mid:#d9a03a;--human:#7c7c87}}"
+        "body{background:var(--canvas);color:var(--body);font:400 14px/21px 'Schibsted Grotesk',system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 24px}"
+        "header{margin-bottom:24px}header small,.meta,.note,.legend,footer{color:var(--muted);font-size:13px;line-height:18px}"
+        "h1{margin:4px 0 8px;font-size:20px;line-height:28px;color:var(--text)}b{color:var(--text);font-weight:600}"
+        ".verdict{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 24px}"
+        ".verdict h2{margin:0 0 8px;font-size:28px;line-height:34px;font-weight:600;color:var(--text)}"
+        ".verdict .row{margin:4px 0}.verdict p{margin:4px 0}"
+        ".bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin:16px 0 8px}.bar span{display:block;height:100%}"
+        ".ai{background:var(--ai)}.mid{background:var(--mid)}.human{background:var(--human)}"
+        ".legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 6px 0 0}.legend span{margin-right:14px}"
+        "section{margin:0 0 28px}section h2{font-size:17px;line-height:24px;font-weight:600;color:var(--text);margin:0 0 12px}"
+        "table{width:100%;border-collapse:collapse;text-align:left}"
+        "th,td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}"
+        "th{color:var(--muted);font-weight:500;font-size:13px}"
+        ".num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}"
+        ".text p:not(.note){font:400 17px/30px Newsreader,Georgia,serif;color:var(--text);margin:0 0 16px;max-width:70ch}"
+        "h3{font-size:17px;line-height:24px;margin:24px 0 8px;color:var(--text)}"
+        ".s{padding:1px 0;border-radius:2px}"
+        ".s2{background:var(--h2);border-bottom:1px dotted var(--hl)}"
+        ".s3{background:var(--h3);border-bottom:1px dashed var(--hl)}"
+        ".s4{background:var(--h4);border-bottom:2px solid var(--hl)}"
+        ".key span{color:var(--text);padding:1px 6px;margin-right:10px}"
         ".skip{color:var(--muted)}"
-        "ul{margin:4px 0 12px;padding-left:20px}"
-        "li{margin:2px 0;font-size:14px}"
-        ".note{font-size:14px;color:var(--muted);margin:0 0 12px}"
-        "footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}"
-        "@media print{body{max-width:none;padding:0}}"
+        "ul{margin:4px 0 12px;padding-left:20px}li{margin:2px 0}"
+        ".note{margin:0 0 12px}"
+        "footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line)}"
+        "@media print{body{max-width:none;padding:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}"
     )
 
     out = []
@@ -135,13 +131,13 @@ def to_html(report) -> str:
     out.append("<head>")
     out.append('<meta charset="utf-8">')
     out.append('<meta name="viewport" content="width=device-width, initial-scale=1">')
-    out.append("<title>ai-detect report</title>")
+    out.append("<title>AI Detect report</title>")
     out.append("<style>" + css + "</style>")
     out.append("</head>")
     out.append("<body>")
 
     out.append("<header>")
-    out.append('<small>ai-detect report</small>')
+    out.append('<small>Houtini AI Detect report</small>')
     out.append("<h1>" + title + "</h1>")
     out.append('<div class="meta">Created: ' + html.escape(str(created)) + "</div>")
     out.append('<div class="meta">Models: <span>' + model_str + "</span></div>")
@@ -150,7 +146,7 @@ def to_html(report) -> str:
 
     out.append('<div class="verdict">')
     out.append("<h2>" + label + "</h2>")
-    out.append('<div class="row">Document score: <b>' + html.escape(str(doc_pct)) + "%</b></div>")
+    out.append('<div class="row">Document score: <b>' + html.escape(str(doc_pct)) + "% AI</b>, for the whole text</div>")
     if len(models) == 1:
         out.append('<div class="row">Document score, raw (the probability the model itself '
                    "gave, before calibration): <b>" + html.escape(str(raw_pct)) + "%</b></div>")
@@ -158,12 +154,13 @@ def to_html(report) -> str:
     for n in notes:
         out.append("<p>" + html.escape(str(n)) + "</p>")
     out.append('<div class="bar">')
-    out.append('<span style="width:' + str(ai_w) + '%;background:rgba(220,38,38,.7)"></span>')
-    out.append('<span style="width:' + str(unc_w) + '%;background:rgba(217,119,6,.6)"></span>')
-    out.append('<span style="width:' + str(hum_w) + '%;background:var(--accent)"></span>')
+    out.append('<span style="width:' + str(ai_w) + '%" class="ai"></span>')
+    out.append('<span style="width:' + str(unc_w) + '%" class="mid"></span>')
+    out.append('<span style="width:' + str(hum_w) + '%" class="human"></span>')
     out.append("</div>")
-    legend = "AI " + str(ai_w) + "% · Uncertain " + str(unc_w) + "% · Human " + str(hum_w) + "%"
-    out.append('<div class="legend">' + html.escape(legend) + "</div>")
+    out.append('<div class="legend">How the words read: '
+               f'<span><i class="ai"></i>{ai_w}% like AI</span><span><i class="mid"></i>{unc_w}% uncertain</span>'
+               f'<span><i class="human"></i>{hum_w}% like a person</span></div>')
     out.append("</div>")
 
     out.append("<section>")
@@ -198,6 +195,8 @@ def to_html(report) -> str:
 
     out.append("<section class=\"text\">")
     out.append("<h2>Text</h2>")
+    out.append('<p class="note key">How machine-written a sentence reads: <span class="s2">40 to 59%</span>'
+               '<span class="s3">60 to 79%</span><span class="s4">80% or more</span></p>')
     prev_block = None
     open_p = False
     for s in sents:

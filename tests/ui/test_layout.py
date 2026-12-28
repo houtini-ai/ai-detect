@@ -7,7 +7,7 @@ rendered boxes instead of looking for elements, at the widths people use.
 
 import pytest
 
-from test_dashboard import TEXT, scan_url, unexpected
+from test_dashboard import TEXT, open_models, scan_url, unexpected
 
 FIVE = ["gpttrace-150m", "desklib", "gpttrace-1b", "tabularis", "light"]
 WIDTHS = [1100, 1280, 1440, 1920]
@@ -75,6 +75,7 @@ class FakeScorer:
 
 
 def scan(page, models, perplexity=False, text=LONG_TEXT):
+    open_models(page)
     for box in page.locator("#model-picker input[type='checkbox']").all():
         want = box.get_attribute("value") in models
         if box.is_checked() != want:
@@ -124,7 +125,7 @@ def test_sentences_table_of_five_models_with_perplexity_stays_off_the_side_panel
         check_sentences_view(page, width, "Perplexity")
     heads = [t.lower() for t in page.locator("#left thead th").all_inner_texts()]
     assert heads[0] == "sentence" and sorted(heads[1:6]) == sorted(FIVE)      # in the order ticked
-    assert heads[6:] == ["agree", "combined", "perplexity"]
+    assert heads[6:] == ["agreement", "combined", "perplexity"]
     assert unexpected(page) == []
 
 

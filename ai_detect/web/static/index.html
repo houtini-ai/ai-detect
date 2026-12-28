@@ -3,15 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<title>ai-detect</title>
+<meta name="color-scheme" content="light dark">
+<title>AI Detect</title>
 <script>
-  // Theme before paint. Dark is the default; the choice is remembered locally.
-  (function () {
-    var t = localStorage.getItem('ai-detect-theme');
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.className = t;
-  })();
+  // Theme before paint. Light is the default; the choice is remembered locally.
+  document.documentElement.className = localStorage.getItem('ai-detect-theme') === 'dark' ? 'dark' : 'light';
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090a'/%3E%3Cpath d='M7 7h4.4v7h6.2V7H22v18h-4.4v-7.4h-6.2V25H7z' fill='%23f7f8f8'/%3E%3Ccircle cx='26' cy='23' r='2.4' fill='%23b44df2'/%3E%3C/svg%3E">
 <link rel="preload" href="/static/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +16,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="mark" href="#/"><span class="h" aria-hidden="true">H<i>.</i></span>ai-detect <span class="ver" id="version"></span></a>
+  <a class="mark" href="#/"><svg xmlns="http://www.w3.org/2000/svg" width="92" height="20" viewBox="0 -1628 7618 1655" role="img" aria-label="Houtini"><defs><linearGradient id="houtini-mark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5b5fff"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><g transform="scale(1,-1)"><g class="word"><path transform="translate(0.0,0)" d="M133.3455810546875 0V1440H494.1280517578125V866.732666015625H1075.7652587890625V1440H1436.5477294921875V0H1075.7652587890625V559.95849609375H494.1280517578125V0Z"/><path transform="translate(1488.1,0)" d="M630.7635674004082 -27.14404296875Q463.15665140237894 -27.14404296875 335.2461102459882 44.922201545772985Q207.3355690895974 116.98844606029597 135.6615589588612 244.994223030148Q63.987548828125 373 63.987548828125 540.3930053710938Q63.987548828125 707.7860107421875 135.6472312838187 835.5403434695766Q207.3069137395124 963.2946761969655 335.1918855065965 1035.2193595828578Q463.0768572736807 1107.14404296875 630.6502685546875 1107.14404296875Q799.156494140625 1107.14404296875 926.9466552734375 1035.2510375976562Q1054.73681640625 963.3580322265625 1126.8109130859375 835.6789617214073Q1198.885009765625 707.9998912162521 1198.885009765625 540.1069402370323Q1198.885009765625 372.2139892578125 1126.9694180146107 244.4596565304235Q1055.0538262635964 116.70532380303447 926.712154831017 44.78064041714224Q798.3704833984375 -27.14404296875 630.7635674004082 -27.14404296875ZM631.533920382861 224.469482421875Q726.271484375 224.469482421875 780.9730224609375 309.3055178084463Q835.674560546875 394.1415531950177 835.674560546875 540Q835.674560546875 685.9093017578125 780.8753813749515 770.7199096679688Q726.076202203028 855.530517578125 631.338638210889 855.530517578125Q536.60107421875 855.530517578125 481.8995361328125 770.7199096679688Q427.197998046875 685.9093017578125 427.197998046875 540Q427.197998046875 393.5186767578125 481.9971772187985 308.99407958984375Q536.796356390722 224.469482421875 631.533920382861 224.469482421875Z"/><path transform="translate(2669.2,0)" d="M473.4854736328125 -27.14404296875Q344.7652587890625 -27.14404296875 264.9093017578125 32.5020751953125Q185.0533447265625 92.148193359375 148.699462890625 195.7943115234375Q112.3455810546875 299.4404296875 112.3455810546875 430.6544189453125V1080H462.7000732421875V474.308837890625Q462.7000732421875 344.6668701171875 505.6259765625 288.49822998046875Q548.5518798828125 232.32958984375 629.033203125 232.32958984375Q669.4404296875 232.32958984375 711.3580322265625 253.64019775390625Q753.275634765625 274.9508056640625 782.1644897460938 331.72021484375Q811.0533447265625 388.4896240234375 811.0533447265625 494.4730224609375V1080H1161.4078369140625V0H821.0533447265625V253.2139892578125L828.83935546875 208.427978515625Q777.4072265625 94.27978515625 688.623291015625 33.56787109375Q599.83935546875 -27.14404296875 473.4854736328125 -27.14404296875Z"/><path transform="translate(3881.2,0)" d="M470.2430419921875 0Q326.85595703125 0 256.0616455078125 64.90130615234375Q185.267333984375 129.8026123046875 185.267333984375 257.6834716796875V829.95849609375H38.7777099609375V1080H185.267333984375V1286.3497314453125L535.621826171875 1372.6544189453125V1080H729.185546875V829.95849609375H535.621826171875V305.8275146484375Q535.621826171875 272.355908203125 545.121826171875 261.1987060546875Q554.621826171875 250.04150390625 585.621826171875 250.04150390625H750.621826171875V0Z"/><path transform="translate(4611.3,0)" d="M133.3455810546875 0V1080H483.7000732421875V0ZM308.5228271484375 1187.9010009765625Q206.5062255859375 1187.9010009765625 147.427978515625 1246.979248046875Q88.3497314453125 1306.0574951171875 88.3497314453125 1408.0740966796875Q88.3497314453125 1510.3046875 147.427978515625 1569.2759399414062Q206.5062255859375 1628.2471923828125 308.5228271484375 1628.2471923828125Q410.75341796875 1628.2471923828125 469.72467041015625 1569.2759399414062Q528.6959228515625 1510.3046875 528.6959228515625 1408.0740966796875Q528.6959228515625 1306.0574951171875 469.72467041015625 1246.979248046875Q410.75341796875 1187.9010009765625 308.5228271484375 1187.9010009765625Z"/><path transform="translate(5146.4,0)" d="M132.3455810546875 0V1080H472.7000732421875V828.9259033203125L464.9140625 873.7119140625Q516.5601806640625 986.3621826171875 605.2371215820312 1046.7531127929688Q693.9140625 1107.14404296875 819.8399658203125 1107.14404296875Q949.774169921875 1107.14404296875 1029.2371215820312 1047.4979248046875Q1108.7000732421875 987.851806640625 1145.053955078125 884.3126831054688Q1181.4078369140625 780.7735595703125 1181.4078369140625 649.3455810546875V0H831.0533447265625V627.699462890625Q831.0533447265625 735.547119140625 799.7406616210938 791.6087646484375Q768.427978515625 847.67041015625 687.444580078125 847.67041015625Q586.2430419921875 847.67041015625 534.4715576171875 755.3885498046875Q482.7000732421875 663.106689453125 482.7000732421875 466.7486572265625V0Z"/><path transform="translate(6358.5,0)" d="M133.3455810546875 0V1080H483.7000732421875V0ZM308.5228271484375 1187.9010009765625Q206.5062255859375 1187.9010009765625 147.427978515625 1246.979248046875Q88.3497314453125 1306.0574951171875 88.3497314453125 1408.0740966796875Q88.3497314453125 1510.3046875 147.427978515625 1569.2759399414062Q206.5062255859375 1628.2471923828125 308.5228271484375 1628.2471923828125Q410.75341796875 1628.2471923828125 469.72467041015625 1569.2759399414062Q528.6959228515625 1510.3046875 528.6959228515625 1408.0740966796875Q528.6959228515625 1306.0574951171875 469.72467041015625 1246.979248046875Q410.75341796875 1187.9010009765625 308.5228271484375 1187.9010009765625Z"/></g><g fill="url(#houtini-mark)"><path transform="translate(6893.6,0)" d="M321.58447265625 -27.14404296875Q218.283935546875 -27.14404296875 156.2056884765625 34.9342041015625Q94.12744140625 97.012451171875 94.12744140625 200.31298828125Q94.12744140625 303.613525390625 156.2056884765625 365.6917724609375Q218.283935546875 427.77001953125 321.58447265625 427.77001953125Q424.885009765625 427.77001953125 486.9632568359375 365.6917724609375Q549.04150390625 303.613525390625 549.04150390625 200.31298828125Q549.04150390625 97.012451171875 486.9632568359375 34.9342041015625Q424.885009765625 -27.14404296875 321.58447265625 -27.14404296875Z"/></g></g></svg><span>AI Detect</span></a>
   <nav aria-label="Sections">
     <a href="#/" data-nav="scan">Scan</a>
     <a href="#/compare" data-nav="compare">Compare</a>
@@ -28,7 +24,7 @@
     <a href="#/history" data-nav="history">History</a>
     <a href="#/models" data-nav="models">Models</a>
   </nav>
-  <span class="local" title="The server is bound to 127.0.0.1. Text is analysed on this machine.">local only</span>
+  <span class="local" title="The server only answers on 127.0.0.1. Your text is analysed on this machine.">Runs on this computer</span>
   <button class="ghost" id="theme" type="button" aria-label="Switch between light and dark">Light</button>
 </header>
 
@@ -36,17 +32,17 @@
 
 <footer class="foot">
   <span>A detector score is evidence, not proof. Read it across a batch, never as a verdict on one sentence.</span>
-  <span class="mono" id="foot-url"></span>
+  <span>By <a href="https://houtini.com" target="_blank" rel="noreferrer">Houtini.com</a>. MIT licence. <span id="version"></span>, running at <span class="mono" id="foot-url"></span></span>
 </footer>
 
 <template id="t-scan">
   <section class="page narrow">
     <h1>Scan a draft</h1>
-    <p class="lede">Paste text, drop a file, or give one URL. It is scored on this machine, sentence by sentence and as a whole.</p>
+    <p class="lede">Paste text, drop a file, or give one web address. It's scored on this computer, sentence by sentence and as a whole.</p>
     <form id="scan-form" class="panel">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-src="text" aria-selected="true">Text</button>
-        <button type="button" role="tab" data-src="url">URL</button>
+        <button type="button" role="tab" data-src="url">Web page</button>
         <button type="button" role="tab" data-src="file">File</button>
       </div>
       <div data-pane="text">
@@ -56,17 +52,18 @@
       <div data-pane="url" hidden>
         <label for="url">Page address</label>
         <input id="url" type="url" inputmode="url" placeholder="https://example.com/article" autocomplete="off">
-        <p class="hint" id="url-hint">The page is opened in a headless Chromium on this machine. Only that one address is fetched.</p>
+        <p class="hint" id="url-hint">The page is opened in a hidden browser on this computer. Only that one address is fetched.</p>
       </div>
       <div data-pane="file" hidden>
         <label class="drop" id="drop" for="file"><strong>Choose a file</strong> or drop one here<span>.txt, .md or .html</span></label>
         <input id="file" type="file" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" class="sr">
         <p class="hint" id="file-name"></p>
       </div>
-      <fieldset class="models">
-        <legend>Models <span class="hint">pick one, or up to five to run as an ensemble</span></legend>
+      <details class="models" id="models-box">
+        <summary><span id="picked"></span> <span class="change">Change</span></summary>
+        <p class="hint">Pick one, or up to five to compare what they say. The rank is from RAID, a public benchmark for AI-text detectors.</p>
         <div id="model-picker" class="ledger"></div>
-      </fieldset>
+      </details>
       <div class="row">
         <label class="check"><input type="checkbox" id="opt-ppl"> Perplexity and burstiness <span class="hint">GPT-2, 548 MB on first use</span></label>
         <label class="check"><input type="checkbox" id="opt-lowmem"> Load models one at a time <span class="hint">slower, less memory</span></label>
@@ -83,8 +80,8 @@
     <p class="lede">A draft and its edit, or two suppliers' copy. Both are scored with the same models.</p>
     <form id="compare-form" class="panel">
       <div class="two">
-        <div><label for="cmp-a">Before</label><textarea id="cmp-a" rows="10" placeholder="Text, or one URL"></textarea></div>
-        <div><label for="cmp-b">After</label><textarea id="cmp-b" rows="10" placeholder="Text, or one URL"></textarea></div>
+        <div><label for="cmp-a">Before</label><textarea id="cmp-a" rows="10" placeholder="Text, or one web address"></textarea></div>
+        <div><label for="cmp-b">After</label><textarea id="cmp-b" rows="10" placeholder="Text, or one web address"></textarea></div>
       </div>
       <div class="row"><span class="hint" id="cmp-models"></span><button class="primary" type="submit">Compare</button></div>
       <div id="compare-progress" class="progress" role="status" aria-live="polite" hidden></div>
@@ -96,9 +93,9 @@
 <template id="t-batch">
   <section class="page">
     <h1>Batch scan</h1>
-    <p class="lede">One URL or file path per line. They run one after another and land in a summary table.</p>
+    <p class="lede">One web address or file path per line. They run one after another and land in a summary table.</p>
     <form id="batch-form" class="panel">
-      <label for="batch-items">URLs or file paths</label>
+      <label for="batch-items">Web addresses or file paths</label>
       <textarea id="batch-items" rows="7" placeholder="https://example.com/post-one&#10;C:\drafts\article.md"></textarea>
       <label class="drop small" for="batch-files"><strong>Add files</strong> or drop several here</label>
       <input id="batch-files" type="file" multiple class="sr" accept=".txt,.md,.markdown">

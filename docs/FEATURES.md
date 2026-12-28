@@ -446,7 +446,8 @@ Scores are evidence, not proof. Report the document score with its confidence an
    "str"
   ],
   "breakdown": "{ai, uncertain, human}",
-  "words": "int"
+  "words": "int",
+  "headline": "Not enough text to tell"
  },
  "operating_point": {
   "target_fpr": "float",
@@ -485,7 +486,7 @@ Scores are evidence, not proof. Report the document score with its confidence an
    "{id, label, severity, example, detail}"
   ]
  },
- "scan_id": "20261228-091216-888b0a",
+ "scan_id": "20261228-101529-f3cd7b",
  "dashboard_url": "str",
  "source": {
   "kind": "text",
@@ -616,8 +617,8 @@ Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, 
 
 | Page | What it does |
 |---|---|
-| **Scan** | Text box (paste, or drop a `.txt`/`.md`/`.html` file on it), URL box, file picker. Model picker: one model or up to five (a sixth tick is refused); shows size, RAID rank and download state. Options: perplexity; load models one at a time. Progress: per-model download bars, then per-model loading/scoring |
-| **Result** (`#/scan/<id>`) | Verdict first: label, calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences shaded amber to red by calibrated score, with an underline that changes by band; pattern matches underlined), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, the patterns it matched), **Tells** (click one to highlight its blocks or its region), **Flagged** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with the patterns it matched), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
+| **Scan** | Text box (paste, or drop a `.txt`/`.md`/`.html` file on it), URL box, file picker. Model line showing the current choice, with the picker behind Change: one model or up to five (a sixth tick is refused); shows size, RAID rank and download state. Options: perplexity; load models one at a time. Progress: per-model download bars, then per-model loading/scoring |
+| **Result** (`#/scan/<id>`) | Verdict first (`assessment.headline`: the label, or "Not enough text to tell" / "The models disagree" when the confidence is low for that reason), calibrated document score, confidence, flagged count, and a bar of words reading as AI / uncertain / human, with notes. Three views: **Text** (sentences at 40% or more shaded by calibrated score, with an underline that changes by band and a key; Show weak signals adds the 20 to 39% band; pattern matches have a dotted underline), **Sentences** (a table with one column per model, agreement dots and the combined score; it takes the full width with the side panel under it, and scrolls sideways in its own box if it is still too wide), **Page** (URL scans: the screenshot with tells outlined and numbered). Side panel tabs: **Sentence** (per-model scores, why, the patterns it matched), **Tells** (click one to highlight its blocks or its region), **Flagged** (every sentence with a calibrated score of 50% or more, or with any pattern hit, highest score first, each with the patterns it matched), **Models** (facts and each model's view), **Signals** (sentence-length variation, perplexity and burstiness, passages, optional vision second opinion). Export: HTML report, CSV, JSON. Delete |
 | **Compare** | Two boxes (text or one URL each). Shows both verdicts side by side and a table: verdict, calibrated document score, sentences flagged at the operating point, then (one model only, labelled raw) the raw document score, raw mean sentence score and sentences over 50%, then pattern hits and tells, each with before, after, change |
 | **Batch** | One URL or file path per line and/or several dropped files. Rows appear as they finish; failed items show the error. CSV summary download |
 | **History** | Every scan made through the dashboard or the MCP server, newest first (command-line scans are not saved); click to reopen. The Document column is the calibrated document score, as on the result page. A switch turns saving to disk off; Clear history deletes all |
@@ -790,6 +791,6 @@ Diagrams (original, in the Houtini palette): `docs/diagrams/pipeline.svg` (how a
 
 ## 12. Tests
 
-- `python -m pytest --ignore=tests/ui`: 266 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
-- `python -m pytest tests/ui`: 52 browser tests of every dashboard control and error path, with a fake backend and a simulated download. Skipped without Playwright.
+- `python -m pytest --ignore=tests/ui`: 273 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
+- `python -m pytest tests/ui`: 57 browser tests of every dashboard control and error path, with a fake backend and a simulated download. Skipped without Playwright.
 - `python scripts/release_check.py`: versions, lint, tests, secret scan of the branch history, npm tarball whitelist, and an install-and-scan smoke test of the packed tarball.

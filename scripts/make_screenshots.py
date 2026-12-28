@@ -192,7 +192,7 @@ def capture(url):
                 page.goto(BASE + "/" + hash_)
                 page.wait_for_selector(selector, timeout=30000)
 
-            go("#/", "#scan-form"); page.click('[role=tab][data-src="url"]'); page.fill("#url", url)
+            go("#/", "#scan-form"); page.click('[role=tab][data-src="url"]'); page.fill("#url", url); page.click("#models-box summary")
             shot("scan-form")
             go(f"#/scan/{single}", ".verdict .label"); page.locator(any_sentence).first.click()
             shot("result-single-model")
