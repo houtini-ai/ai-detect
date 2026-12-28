@@ -90,7 +90,7 @@ def to_html(report) -> str:
     perplexity = report.get("perplexity")
     op = report.get("operating_point")
 
-    # docs/DESIGN.md, sections 2, 4 and 10. The page is one file with nothing to
+    # Houtini product design 1.0, as in web/static/app.css. The page is one file with nothing to
     # fetch, so the Houtini typefaces are used if installed.
     css = (
         ":root{--canvas:#fafafa;--surface:#fff;--text:#18181b;--body:#3f3f46;--muted:#5b5b66;--line:#e4e4e7;"

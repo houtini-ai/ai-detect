@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Docs
+- `LICENSE` is the plain MIT text again. A note under it still named `desklib` as the default model. The model licences are in `THIRD-PARTY-MODELS.md`.
+- `docs/REFERENCE.md` is new: every key of the JSON report and what the MCP tools return. It replaces the generated feature inventory, which mostly repeated the README.
+- Working files that nobody needs to use or build ai-detect are gone from the repository: the install transcripts, the inventory's template and generator, the internal design guide, an unused Dockerfile and the dark screenshots no page shows.
+
 ## [2.1.1] - 2026-12-28
 
 ### Fixed

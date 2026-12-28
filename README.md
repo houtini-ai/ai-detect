@@ -160,7 +160,7 @@ apt-get install -y libatomic1
 playwright install --with-deps chromium
 ```
 
-All three steps were needed on `debian:12`, `debian:12-slim` and `ubuntu:24.04` images. The transcript is in [`docs/proofs/linux-venv-2026-11-25.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/proofs/linux-venv-2026-11-25.md). A desktop Linux install that already has a browser's libraries wasn't tried. Chromium is about 700 MB on disk.
+All three steps were needed on `debian:12`, `debian:12-slim` and `ubuntu:24.04` images. A desktop Linux install that already has a browser's libraries wasn't tried. Chromium is about 700 MB on disk.
 
 **npx.** Set `AI_DETECT_EXTRAS=web` and the launcher adds the Playwright package. Chromium still has to be installed, so for URL scanning I'd use a clone install.
 
@@ -422,7 +422,7 @@ An error is one line and a non-zero exit code. A mistyped file name gives `File 
 
 `--json` prints the full report, which is also what the dashboard reads. The verdict is under `assessment`: `label`, `ai_pct` (the calibrated document score), `confidence`, `notes` and `breakdown`.
 
-Some keys keep their 1.0.0 names and meanings so old scripts still work. With one model, `model_ai_pct`, `document_ai_pct` and each sentence's `ai_prob` and `label` are raw. With several models, `ai_prob` is the ensemble's calibrated mean. The full key list is in [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md), section 3.
+Some keys keep their 1.0.0 names and meanings so old scripts still work. With one model, `model_ai_pct`, `document_ai_pct` and each sentence's `ai_prob` and `label` are raw. With several models, `ai_prob` is the ensemble's calibrated mean. The full key list is in [`docs/REFERENCE.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/REFERENCE.md).
 
 ## The MCP server
 
@@ -492,7 +492,7 @@ claude mcp add ai-detect -- ai-detect-mcp
 
 `model` takes one id, or up to five comma-separated ids to run as an ensemble. All the tools are read-only except `prefetch` and `open_dashboard`.
 
-A detect result carries the document score with its confidence under `assessment`, the flagged sentences with the patterns they matched, the structure and style tells, a `scan_id`, and `dashboard_url`, a local page with the highlighted text. The top-level `verdict` keeps the 1.0.0 words and is read from the raw sentence mean. The calibrated verdict is `assessment.label`. The full return shapes are in [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md), section 4.
+A detect result carries the document score with its confidence under `assessment`, the flagged sentences with the patterns they matched, the structure and style tells, a `scan_id`, and `dashboard_url`, a local page with the highlighted text. The top-level `verdict` keeps the 1.0.0 words and is read from the raw sentence mean. The calibrated verdict is `assessment.label`. The full return shapes are in [`docs/REFERENCE.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/REFERENCE.md).
 
 When Claude connects, the server also sends it instructions: treat scores as evidence, not proof, report the document score with its confidence and notes, and treat single-sentence scores as a rough signal.
 
@@ -708,7 +708,7 @@ Refused to fetch http://localhost:8765/: localhost is a loopback address (this m
 
 `AI_DETECT_ALLOW_PRIVATE_URLS=1` is read from the environment of the process that does the fetching. For MCP that's the server's `env` block. No tool argument or dashboard control can set it.
 
-The rule has limits. A DNS answer that changes between the check and the fetch (DNS rebinding) isn't caught, and WebSocket connections aren't inspected. The finer points are in [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md), section 8.
+The rule has limits. A DNS answer that changes between the check and the fetch (DNS rebinding) isn't caught, and WebSocket connections aren't inspected. A name with several addresses is refused if any one of them is in the table, and an IPv4 address carried inside an IPv6 one is judged by the IPv4 rules.
 
 ## History, export and batch
 
@@ -811,7 +811,7 @@ The dashboard has no telemetry.
 - **A multi-GB model download through an MCP client** wasn't run. A 126 MB one was.
 - **Download progress.** The first line of a progress bar can show a very large time estimate before any speed is known.
 
-If you're coming from a hosted detector such as GPTZero, you keep your text on your own machine, you can run several detectors side by side, and you get the pattern findings and the structure and visual tells. You give up a trained mixed-authorship class, paraphrase resistance, plagiarism checks, DOCX and PDF input, and published accuracy benchmarks for the product as a whole. [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md) has the feature-by-feature table with its sources.
+If you're coming from a hosted detector such as GPTZero, you keep your text on your own machine, you can run several detectors side by side, and you get the pattern findings and the structure and visual tells. You give up a trained mixed-authorship class, paraphrase resistance, plagiarism checks, DOCX and PDF input, and published accuracy benchmarks for the product as a whole.
 
 **Coming from 1.0.0?** The default model changed from `desklib` to `gpttrace-150m`. The Python floor rose from 3.9 to 3.11. The MCP server now runs detection in a second process. And `get_model_status` gained states it didn't have before. An install that used the `[gpu-directml]` extra also loses its GPU provider until you do the swap in [GPU routes](#gpu-routes). The CLI flags and the five original MCP tool names and parameters are unchanged, and so are the result keys, with one exception since 2.1.0: findings and tells no longer carry a `suggestion` key (see [Sentence patterns](#sentence-patterns)). The rest is in [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
 
@@ -860,15 +860,13 @@ Where things live:
 
 A few things only a maintainer needs:
 
-- **Scripts.** `scripts/check_env.py` prints what is installed. `scripts/eval_models.py` and `scripts/calibrate_ensemble.py` produce the evaluation and the operating points. `scripts/make_screenshots.py` regenerates the screenshots. `scripts/build_features_doc.py` regenerates `docs/FEATURES.md` from `docs/features.template.md`, so re-run it after a code change. `scripts/smoke_mcp.mjs` starts an MCP command the way a client does and runs one scan.
-- **Design.** The dashboard follows [`docs/DESIGN.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/DESIGN.md), the guide shared by Houtini's own tools.
+- **Scripts.** `scripts/check_env.py` prints what is installed. `scripts/eval_models.py` and `scripts/calibrate_ensemble.py` produce the evaluation and the operating points. `scripts/make_screenshots.py` regenerates the screenshots. `scripts/smoke_mcp.mjs` starts an MCP command the way a client does and runs one scan.
 - **Python API.** `from ai_detect import classify_text`, and `ai_detect.analyze.analyze`, `load_source` and `compare`.
 - **MCP details.** It works with MCP Python SDK 1.x and 2.x, and the pin is `mcp>=1.10,<3`. `python -m ai_detect.server` starts the server too. While a scan runs the server sends progress notifications if the client supplied a `progressToken`. `ai-detect serve` has a hidden `--exit-with-parent` flag, which the MCP server uses.
 - **Model quirks.** The two GPTTrace models put their input through a normaliser that strips invisible characters and Cyrillic and Greek look-alikes. `tabularis` applies NFKC normalisation. `conpara`'s checkpoint is a pickled state dict, and ai-detect loads it with `weights_only=True` and an allow-list of numpy array types.
 - **A model with no fitted operating point** falls back to its raw scale and is listed under `uncalibrated_models` in the report.
-- **Proofs.** The install transcripts are [`docs/proofs/windows-venv-2026-11-25.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/proofs/windows-venv-2026-11-25.md) and [`docs/proofs/linux-venv-2026-11-25.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/proofs/linux-venv-2026-11-25.md).
 
-More reading: [`docs/FEATURES.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/FEATURES.md) (the full inventory, generated from real output), [`docs/MODEL-EVAL-2026-11.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/MODEL-EVAL-2026-11.md) (the measurements), [`docs/HOW-IT-WORKS.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/HOW-IT-WORKS.md) (the diagrams and the reasoning), [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
+More reading: [`docs/REFERENCE.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/REFERENCE.md) (the JSON report and the MCP return shapes), [`docs/MODEL-EVAL-2026-11.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/MODEL-EVAL-2026-11.md) (the measurements), [`docs/HOW-IT-WORKS.md`](https://github.com/houtini-ai/ai-detect/blob/main/docs/HOW-IT-WORKS.md) (the diagrams and the reasoning), [`CHANGELOG.md`](https://github.com/houtini-ai/ai-detect/blob/main/CHANGELOG.md).
 
 ## Licence
 

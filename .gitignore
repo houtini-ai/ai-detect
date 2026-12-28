@@ -43,6 +43,10 @@ tmp/
 *-draft.*
 *.draft.*
 
+# make_screenshots.py saves both themes; the docs use the light ones and this one
+docs/screenshots/*-dark.png
+!docs/screenshots/ensemble-sentences-table-dark.png
+
 # Secrets & keys (never commit)
 *.key
 *.pem

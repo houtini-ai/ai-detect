@@ -1,6 +1,6 @@
 # How ai-detect works
 
-Measurements are in `MODEL-EVAL-2026-11.md`; the full feature list is in `FEATURES.md`.
+Measurements are in `MODEL-EVAL-2026-11.md`; the JSON report and the MCP return shapes are in `REFERENCE.md`.
 
 ## One input, four signals
 
