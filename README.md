@@ -5,6 +5,7 @@
 # ai-detect - an AI text detector that runs on your own machine
 
 [![npm version](https://img.shields.io/npm/v/@houtini/ai-detect.svg?style=flat-square)](https://www.npmjs.com/package/@houtini/ai-detect)
+[![Claude plugin](https://img.shields.io/badge/Claude-plugin-6D4AFF?style=flat-square)](https://github.com/houtini-ai/houtini-plugins/tree/main/plugins/houtini-ai-detect)
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry-blue?style=flat-square)](https://registry.modelcontextprotocol.io)
 [![Known Vulnerabilities](https://snyk.io/test/github/houtini-ai/ai-detect/badge.svg)](https://snyk.io/test/github/houtini-ai/ai-detect)
 [![Socket Badge](https://socket.dev/api/badge/npm/package/@houtini/ai-detect)](https://socket.dev/npm/package/@houtini/ai-detect)
