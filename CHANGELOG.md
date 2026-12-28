@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.2] - 2026-12-28
 
 ### Docs
 - `LICENSE` is the plain MIT text again. A note under it still named `desklib` as the default model. The model licences are in `THIRD-PARTY-MODELS.md`.

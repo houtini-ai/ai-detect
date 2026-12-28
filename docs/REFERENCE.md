@@ -144,7 +144,7 @@ When a needed model is not on disk the same tools return, at once:
  "default_port": 8765,
  "port_fell_back": false,
  "history_enabled": true,
- "version": "2.1.1",
+ "version": "2.1.2",
  "message": "The ai-detect dashboard is at http://127.0.0.1:8765"
 }
 ```

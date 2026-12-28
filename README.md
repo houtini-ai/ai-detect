@@ -102,7 +102,7 @@ pip install .
 ai-detect --version
 ```
 
-That prints `ai-detect 2.1.1`. The install takes a bit over a minute and the virtual environment comes to 938 MB. It works from a user folder with a space in its name.
+That prints `ai-detect 2.1.2`. The install takes a bit over a minute and the virtual environment comes to 938 MB. It works from a user folder with a space in its name.
 
 ### Clone and pip on Linux
 
