@@ -71,7 +71,7 @@ Besides npx itself, all you need is `uv` (a Python package manager) on your PATH
 npx -y --package @houtini/ai-detect ai-detect draft.md
 ```
 
-The first start takes about a minute while `uv` installs PyTorch. After that it's a couple of seconds. Without `uv` the launcher prints install instructions and exits.
+The first start takes about a minute while `uv` installs PyTorch. After that it's a couple of seconds. Without `uv` the launcher prints install instructions and exits. Run it from any folder except a clone of this repository, where npx picks up the local package and can't find the command.
 
 For Claude Desktop, this goes in `claude_desktop_config.json`:
 
@@ -182,7 +182,7 @@ You'll see a warning from huggingface_hub about unauthenticated requests on ever
 | `gpttrace-150m` (the default) | 151 MB | First scan |
 | `light` | 126 MB | First scan with `--model light` |
 | `tabularis` | 598 MB | First scan with `--model tabularis` |
-| `gpttrace-1b` | 951 MB | First scan with `--model gpttrace-1b` |
+| `gpttrace-1b` | 951 MB | First scan with `--model gpttrace-1b`, once its authors have [approved your access](#a-model-that-needs-access) |
 | `desklib` | 1736 MB | First scan with `--model desklib` |
 | `conpara` | 1738 MB | First scan with `--model conpara` (plus a tokenizer and config from microsoft/deberta-v3-large, under 5 MB) |
 | GPT-2, for the perplexity readout | 548 MB | First use of `--perplexity` |
@@ -194,6 +194,18 @@ ai-detect download gpttrace-1b
 ai-detect download light,desklib
 ai-detect download all
 ```
+
+### A model that needs access
+
+`gpttrace-1b` is the one model you can't simply download. Its authors approve each person on Hugging Face, which can take a while, and they can say no. The other five need no account.
+
+1. Sign in to Hugging Face, open the [model's page](https://huggingface.co/nakas/gpttrace-v8s-1b) and ask for access.
+2. When it's granted, create a token with the `read` role under [Access Tokens](https://huggingface.co/settings/tokens).
+3. Set it as the `HF_TOKEN` environment variable, then run `ai-detect download gpttrace-1b`. For an MCP client, put `HF_TOKEN` in the server's `env` block.
+
+A copy you downloaded before the authors added this step carries on working.
+
+### Interrupted and failed downloads
 
 A download resumes if it's interrupted. A failed one stays failed until you ask for it again: `ai-detect download <model>`, Retry on the dashboard's Models page, or `prefetch` over MCP. `HF_HOME` and `HF_HUB_CACHE`, the standard Hugging Face variables, move the model cache.
 
@@ -221,12 +233,12 @@ Paste text, drop a `.txt`, `.md` or `.html` file on the box, type a web address,
 
 The verdict comes first, then the calibrated document score, the confidence, how many sentences were flagged, and a bar showing how the words read. Notes sit underneath.
 
-When there isn't enough to go on, the verdict says so. Under about 150 words it reads "Not enough text to tell", and if several models split it reads "The models disagree". The score is still there, in smaller type. MCP results and `--json` carry both the plain label (`assessment.label`) and that wording (`assessment.headline`), and the command line's own output still prints the plain label.
+When there isn't enough to go on, the verdict says so. Under about 150 words it reads "Not enough text to tell", and if several models split and the confidence is low it reads "The models disagree". The score is still there, in smaller type. MCP results and `--json` carry both the plain label (`assessment.label`) and that wording (`assessment.headline`), and the command line's own output still prints the plain label.
 
 ![Schematic of a result page in six numbered parts. The figures in it are illustrative, not from a scan](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/diagrams/result-anatomy.png)
 
 - **Document score** is the calibrated score of the passages (what calibrated means is just below). Over 60 reads "Likely AI", under 40 "Likely human", and anything between is "Uncertain".
-- **Confidence** drops to low when the text is under about 150 words, when the score is near 50%, or when the models disagree.
+- **Confidence** is low when the text is under about 150 words or the score is near 50%. When the models disagree it drops by one level.
 - **Raw and calibrated.** A model's raw percentage is what it printed. Its calibrated value is that same score re-read so that 50% means "about 5% of human text scores this high". The two can differ a great deal. In the single-model screenshot above, the selected sentence is 19% calibrated and 65% raw.
 
 There are three views of the document:
@@ -516,7 +528,7 @@ There are six. The default is `gpttrace-150m`.
 | Id (aliases) | Model | Size | Licence of weights | RAID rank (score) | CPU speed | Needs |
 |---|---|---|---|---|---|---|
 | `gpttrace-150m` (`gpttrace`, `gpttrace-150`) **default** | [GPTTrace Ettin-150M v5e (int8 ONNX)](https://huggingface.co/nakas/gpttrace-ettin150-text-v5e) | 151 MB | CC-BY-SA-4.0 | 4 of 61 (0.9980) | 6.2 ms a sentence | core install |
-| `gpttrace-1b` (`gpttrace-v8s`) | [GPTTrace Ettin-1B v8s (4-bit ONNX)](https://huggingface.co/nakas/gpttrace-v8s-1b) | 951 MB | CC-BY-SA-4.0 | 2 of 61 (0.9993) | 88.8 ms a sentence | core install |
+| `gpttrace-1b` (`gpttrace-v8s`) | [GPTTrace Ettin-1B v8s (4-bit ONNX)](https://huggingface.co/nakas/gpttrace-v8s-1b) | 951 MB | CC-BY-SA-4.0 | 2 of 61 (0.9993) | 88.8 ms a sentence | core install, and [access](#a-model-that-needs-access) |
 | `desklib` | [desklib/ai-text-detector-v1.01 (DeBERTa-v3-large)](https://huggingface.co/desklib/ai-text-detector-v1.01) | 1736 MB | MIT | 42 of 61 (0.9117) | 49.8 ms a sentence | core install |
 | `light` (`tmr`) | [TMR ai-text-detector (RoBERTa-base, int8 ONNX)](https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX) | 126 MB | MIT | 36 of 61 (0.9579) | 3.1 ms a sentence | core install |
 | `tabularis` (`modernbert`) | [Tabularis ModernBERT R1.1](https://huggingface.co/tabularisai/ai-text-detection) | 598 MB | MIT | 21 of 61 (0.9898) | 13.4 ms a sentence | core install |
@@ -552,7 +564,7 @@ The corpus behind this is small: 25 human passages and 31 AI passages, and the A
 | Situation | Pick | Why |
 |---|---|---|
 | First run, want a result in seconds | `gpttrace-150m` | 151 MB, 6 ms a sentence, 4th on RAID, fewest false positives on passages in the evaluation |
-| Best single score on a document | `gpttrace-1b` | Best at both levels, 2nd on RAID. Allow about a second per 250 words on CPU |
+| Best single score on a document | `gpttrace-1b` | Best at both levels, 2nd on RAID. Allow about a second per 250 words on CPU. Its authors have to [approve your access](#a-model-that-needs-access) first |
 | Must be MIT-licensed weights | `conpara` | 20th on RAID, passage AUROC 0.999. Accept the sentencepiece dependency |
 | MIT and no extra dependency | `desklib` | Works with stock torch and transformers. Weaker rank and more false positives on sentences |
 | Pointing at individual sentences to edit | `gpttrace-1b`, or `conpara` if MIT is required | Highest sentence AUROC. 3 of 24 casual sentences over 0.5 |
@@ -719,7 +731,7 @@ A failed item shows its error and the other rows still come back.
 
 ## GPU routes
 
-A plain install runs everything on the CPU. For the default model that's absolutely fine, and having now measured it, I'd leave it there. The PyTorch models are a different story.
+On Windows a plain install runs everything on the CPU. On Linux the default install gets the CUDA build of PyTorch, so the PyTorch models use an NVIDIA card if there is one. For the default model the CPU is absolutely fine, and having now measured it, I'd leave it there. The PyTorch models are a different story.
 
 I timed both model families on my own machine on 5 Dec 2026: Windows 11 with two RTX 4090s, which also run a vLLM server, so neither card is ever empty. Each run scored the same 64 sentences, about 800 words, and the figure is the middle of several runs once the model was loaded:
 
@@ -770,7 +782,7 @@ If no card has room for the model with about 1 GB to spare, it runs on the CPU a
 
 ### On the npx route
 
-The npx launcher installs through `uv tool run`, which gets the CPU build of PyTorch and has no option to ask for a CUDA one. So with npx the PyTorch models run on the CPU, even though ai-detect would happily use your GPU. If you want the GPU for them, use a clone install and the command above.
+The npx launcher installs through `uv tool run`, which takes PyTorch from PyPI and has no option to ask for another build. On Windows that's the CPU build, so with npx the PyTorch models run on the CPU, even though ai-detect would happily use your GPU. If you want the GPU for them there, use a clone install and the command above. On Linux PyPI's build is the CUDA one.
 
 ## Privacy
 
@@ -820,12 +832,12 @@ If you're coming from a hosted detector such as GPTZero, you keep your text on y
 ```bash
 pip install ".[all]"
 pip install ".[dev]"
-python -m pytest --ignore=tests/ui     # 273 tests
+python -m pytest --ignore=tests/ui     # 283 tests
 python -m pytest tests/ui              # 60 browser tests
 python scripts/release_check.py
 ```
 
-- The 273 tests need no model and no network, except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model isn't downloaded.
+- The 283 tests need no model and no network, except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model isn't downloaded.
 - The 60 browser tests cover every dashboard control and error path, and the layout by bounding box, with a fake backend and a simulated download. They're skipped without Playwright.
 - `scripts/release_check.py` checks versions, lint and tests, scans the branch history for secrets, checks the npm tarball, and runs an install-and-scan smoke test.
 

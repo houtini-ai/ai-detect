@@ -791,6 +791,6 @@ Diagrams (original, in the Houtini palette): `docs/diagrams/pipeline.svg` (how a
 
 ## 12. Tests
 
-- `python -m pytest --ignore=tests/ui`: 273 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
+- `python -m pytest --ignore=tests/ui`: 283 tests, no model or network needed except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model is not downloaded.
 - `python -m pytest tests/ui`: 60 browser tests of every dashboard control and error path, with a fake backend and a simulated download. Skipped without Playwright.
 - `python scripts/release_check.py`: versions, lint, tests, secret scan of the branch history, npm tarball whitelist, and an install-and-scan smoke test of the packed tarball.

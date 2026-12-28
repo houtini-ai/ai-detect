@@ -301,7 +301,7 @@ async def _models_state(model_ids):
 def _status_fields(m):
     """The status part of one /api/state model row, with the legacy vocabulary."""
     keys = ("label", "approx_mb", "bytes_done", "bytes_total", "percent", "eta_seconds",
-            "error", "licence", "runtime", "downloaded", "message")
+            "error", "licence", "runtime", "gated", "needs_access", "downloaded", "message")
     state = m["status"]
     return {"model": m["id"], **{k: m.get(k) for k in keys}, "state": state,
             "status": "absent" if state == "not_downloaded" else state, "note": m.get("message")}
@@ -315,7 +315,9 @@ async def _ensure_models(model_ids):
     if not pending:
         return None
     for s in pending:
-        if s["state"] != "downloading":
+        # A model waiting on its authors' approval stays failed: starting it again
+        # would answer "downloading" on every call and never give the reason.
+        if s["state"] != "downloading" and not (s["state"] == "failed" and s["needs_access"]):
             await _call(f"/api/models/{s['model']}/download", method="POST")
     statuses = await _models_state(model_ids)
     pending = [s for s in statuses if s["state"] != "ready"]
@@ -329,7 +331,8 @@ async def _ensure_models(model_ids):
         "ready": False,
         "models": statuses,
         "dashboard_url": f"{url}/#/models",
-        "message": f"{first['message']} Watch progress at {url}/#/models."
+        "message": first["message"] if first["needs_access"] else
+                   f"{first['message']} Watch progress at {url}/#/models."
                    + ("" if failed else " Ask me again in a minute."),
     }
 

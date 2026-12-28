@@ -31,7 +31,7 @@ _LISTENERS = []   # callables(status dict), called on every progress tick
 
 def _blank(model_id):
     return {"model": model_id, "state": "unknown", "bytes_done": 0, "bytes_total": 0,
-            "started": None, "error": None, "updated": 0.0}
+            "started": None, "error": None, "needs_access": False, "updated": 0.0}
 
 
 def subscribe(listener):
@@ -72,6 +72,30 @@ def eta_text(seconds):
     return f"about {max(1, int(seconds / 60 + 0.5))} min left"
 
 
+def _access_steps(spec):
+    return (f"ask for access at {spec.card}, and once it is granted set HF_TOKEN to a "
+            "Hugging Face access token from that account and start ai-detect again")
+
+
+def _reason(spec, error):
+    """Why a download failed, in words for the person who asked for it.
+
+    Returns (reason, gated). A model whose authors approve each download fails
+    with a 401 or 403 that a retry cannot fix, so it gets its own words."""
+    try:
+        from huggingface_hub.errors import GatedRepoError
+    except ImportError:
+        GatedRepoError = ()
+    if isinstance(error, GatedRepoError):
+        code = getattr(getattr(error, "response", None), "status_code", None)
+        if code == 403:
+            return (f"The authors of {spec.id} have not given this Hugging Face account access yet. "
+                    f"To use it, {_access_steps(spec)}"), True
+        return (f"The authors of {spec.id} approve each download on Hugging Face. "
+                f"To use it, {_access_steps(spec)}"), True
+    return f"{type(error).__name__}: {error}"[:300] or "interrupted", False
+
+
 def status(model):
     """The download state of one model, as a plain dict safe to return to a client.
 
@@ -83,7 +107,7 @@ def status(model):
     if st["state"] == "failed" and is_model_cached(spec.id):
         # Fetched some other way since (the CLI in another process, say): the
         # old failure no longer describes anything.
-        st.update(state="ready", error=None)
+        st.update(state="ready", error=None, needs_access=False)
     if st["state"] not in ("downloading", "failed"):
         st["state"] = "ready" if is_model_cached(spec.id) else "not_downloaded"
     total = st["bytes_total"] or spec.approx_mb * 1024 * 1024
@@ -98,7 +122,8 @@ def status(model):
         "downloaded": st["state"] == "ready", "approx_mb": spec.approx_mb,
         "bytes_done": int(done), "bytes_total": int(total), "percent": percent,
         "eta_seconds": eta, "error": st["error"],
-        "licence": spec.licence, "runtime": spec.runtime,
+        "licence": spec.licence, "runtime": spec.runtime, "gated": spec.gated,
+        "needs_access": spec.gated and st["state"] == "not_downloaded" or st["needs_access"],
     }
     size = _human(total)
     if st["state"] == "ready":
@@ -106,10 +131,15 @@ def status(model):
     elif st["state"] == "downloading":
         left = f", {eta_text(eta)}" if eta else ""
         out["message"] = f"Downloading {spec.id} ({size}): {percent:.0f}%{left}."
+    elif st["state"] == "failed" and st["needs_access"]:
+        out["message"] = f"{st['error']}."
     elif st["state"] == "failed":
         out["message"] = (f"The {spec.id} download failed: {st['error']}. It can be retried "
                           "and will resume from where it stopped: use Retry on the dashboard's "
                           f"Models page, the prefetch tool, or `ai-detect download {spec.id}`.")
+    elif spec.gated:
+        out["message"] = (f"{spec.id} is not downloaded yet ({size}, one time), and its authors "
+                          f"approve each download on Hugging Face. To use it, {_access_steps(spec)}.")
     else:
         out["message"] = (f"{spec.id} is not downloaded yet ({size}, one time). It downloads "
                           "on first use, or fetch it now with the prefetch tool or "
@@ -206,7 +236,8 @@ def _download(spec):
     except BaseException as e:  # includes KeyboardInterrupt: record it, then re-raise
         with _LOCK:
             st = _STATE.get(spec.id) or _blank(spec.id)
-            st.update(state="failed", error=f"{type(e).__name__}: {e}"[:300] or "interrupted")
+            reason, needs_access = _reason(spec, e)
+            st.update(state="failed", error=reason, needs_access=needs_access)
             _STATE[spec.id] = st
         _notify(spec.id)
         if not isinstance(e, Exception):

@@ -139,10 +139,12 @@ def _progress_bar(status):
     sys.stderr.flush()
 
 
-def _download(model_ids):
+def _download(model_ids, keep_going=False):
     """Fetch any missing models with a terminal progress bar. Returns an error
-    message, or None when everything is ready."""
+    message, or None when everything is ready. With keep_going, one model that
+    fails does not stop the ones after it."""
     from . import downloads
+    errors = []
     for model_id in model_ids:
         if is_model_cached(model_id):
             continue
@@ -156,8 +158,10 @@ def _download(model_ids):
             return f"Download of {model_id} interrupted. Run the same command to resume."
         sys.stderr.write("\n")
         if result["status"] != "ready":
-            return result["message"]
-    return None
+            if not keep_going:
+                return result["message"]
+            errors.append(result["message"])
+    return "\n".join(errors) or None
 
 
 def cmd_download(argv):
@@ -170,12 +174,11 @@ def cmd_download(argv):
                                                         for m in args.model.split(",")]
     except ValueError as e:
         return _fail(str(e), 2)
-    error = _download(ids)
-    if error:
-        return _fail(error)
+    error = _download(ids, keep_going=True)
     for model_id in ids:
-        print(f"{model_id}: ready")
-    return 0
+        if is_model_cached(model_id):
+            print(f"{model_id}: ready")
+    return _fail(error) if error else 0
 
 
 def cmd_models(argv):
@@ -190,12 +193,16 @@ def cmd_models(argv):
     print(f"{'model':15} {'size':>8}  {'licence':13} {'RAID rank':11} {'status':15} label")
     for r in rows:
         raid = f"{r['raid']['rank']} of {r['raid']['of']}" if r["raid"] else "-"
-        status = "downloaded" if r["downloaded"] else "not downloaded"
+        status = ("downloaded" if r["downloaded"]
+                  else "needs access" if r["gated"] else "not downloaded")
         mark = " (default)" if r["default"] else ""
         print(f"{r['id']:15} {r['approx_mb']:>5} MB  {r['licence']:13} {raid:11} {status:15} "
               f"{r['label']}{mark}")
     print("\nRAID rank: TPR at 5% FPR, all attacks, read 2026-11-24 "
           "(https://raid-bench.xyz/leaderboard). Whole documents, not single sentences.")
+    for r in rows:
+        if r["gated"] and not r["downloaded"]:
+            print(f"needs access: the authors of {r['id']} approve each download. Ask at {r['card']}")
     return 0
 
 

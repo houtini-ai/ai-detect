@@ -117,11 +117,13 @@ REGISTRY = Registry([
                              "0.9955 vs 0.9958 and 99% sign agreement on 300 MAGE texts."),
         caveats=(
             _SHORT,
+            "Needs access: its authors approve each download on Hugging Face (read 28 Dec 2026).",
             "Its card: formal or academic prose by non-native writers is flagged more "
             "often at the raw cut-off; commercial humanizer output is caught less often.",
             _SHARE_ALIKE,
         ),
         aliases=("gpttrace-v8s",),
+        gated=True,
     ),
     ModelSpec(
         id="tabularis",

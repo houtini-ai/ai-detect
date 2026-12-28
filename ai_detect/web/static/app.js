@@ -120,7 +120,7 @@ function modelPicker(el) {
     <span class="hint wide">${esc(m.summary)}</span>
     <span class="num">${size(m.approx_mb)}</span>
     <span class="num wide" title="${esc(m.raid ? 'Read ' + m.raid.read : '')}">${raid(m)}</span>
-    <span class="state ${esc(m.status)} wide">${m.status === 'ready' ? 'ready' : m.status === 'downloading' ? m.percent + '% downloaded' : m.status === 'failed' ? 'download failed' : 'downloads on use'}</span>
+    <span class="state ${esc(m.status)} wide">${m.status === 'ready' ? 'ready' : m.status === 'downloading' ? m.percent + '% downloaded' : m.needs_access ? 'needs access' : m.status === 'failed' ? 'download failed' : 'downloads on use'}</span>
   </label>`).join('');
   el.addEventListener('change', () => {
     let ids = $$('input:checked', el).map((i) => i.value);
@@ -402,8 +402,8 @@ async function modelsPage() {
         <td class="num">${size(m.approx_mb)}</td><td>${esc(m.licence)}</td>
         <td>${m.raid ? `<span class="mono">#${m.raid.rank} of ${m.raid.of}</span><div class="hint">${raidWords(m.raid)}. Read ${esc(m.raid.read)}, <a href="${esc(m.raid.source)}" target="_blank" rel="noreferrer">source</a></div>` : 'unranked'}</td>
         <td>${esc(RUNTIME[m.runtime] || m.runtime)}${m.extra ? `<div class="hint">needs the ${esc(m.extra)} extra</div>` : ''}</td>
-        <td><span class="state ${esc(m.status)}">${esc(STATUS[m.status] || m.status.replace('_', ' '))}</span>${m.status === 'downloading' ? `<div class="bar" style="margin-top:6px"><i style="width:${m.percent}%"></i></div><div class="hint mono">${m.percent}%${etaText(m.eta_seconds)}</div>` : ''}${m.error ? `<div class="hint bad">${esc(m.error)}</div>` : ''}</td>
-        <td>${m.status === 'ready' || m.status === 'downloading' ? '' : `<button class="ghost" data-dl="${esc(m.id)}">${m.status === 'failed' ? 'Retry' : 'Download'}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`;
+        <td><span class="state ${esc(m.status)}">${esc(m.needs_access ? 'needs access' : STATUS[m.status] || m.status.replace('_', ' '))}</span>${m.status === 'downloading' ? `<div class="bar" style="margin-top:6px"><i style="width:${m.percent}%"></i></div><div class="hint mono">${m.percent}%${etaText(m.eta_seconds)}</div>` : ''}${m.error ? `<div class="hint bad">${esc(m.error)}</div>` : ''}</td>
+        <td>${m.status === 'ready' || m.status === 'downloading' ? '' : `<button class="ghost" data-dl="${esc(m.id)}">${m.status === 'failed' && !m.needs_access ? 'Retry' : 'Download'}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`;
   };
   draw();
   main.onclick = async (e) => { const b = e.target.closest('[data-dl]'); if (b) { await api(`/api/models/${b.dataset.dl}/download`, { method: 'POST' }); await loadState(); draw(); } };

@@ -72,6 +72,7 @@ class ModelSpec:
     caveats: Tuple[str, ...] = ()
     aliases: Tuple[str, ...] = ()
     read: str = RAID_READ       # date the licence/size facts were read
+    gated: bool = False         # the authors approve each download on Hugging Face
 
     @property
     def card(self):
@@ -108,6 +109,7 @@ class ModelSpec:
             "extra": self.extra,
             "raid": self.raid.as_dict() if self.raid else None,
             "caveats": list(self.caveats),
+            "gated": self.gated,
             "aliases": list(self.aliases),
         }
 

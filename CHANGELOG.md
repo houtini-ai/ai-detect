@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- **`gpttrace-1b` failed with a cut-off 401 error and an offer to retry.** Its authors now approve each download on Hugging Face, so a new user can't fetch it straight away and a retry never helps. The command line, the dashboard and the MCP tools now say so, with the page to ask on and the token to set (`HF_TOKEN`). `ai-detect models` and the dashboard show "needs access" beside it, and `list_models` and `get_model_status` return a `gated` field. Copies already downloaded are unaffected.
+- **A scan over MCP with that model answered "downloading" for ever.** Each call started the failed download again, so the reason never reached Claude. It now comes back on the next call.
+- `ai-detect download` with several models, or `all`, stopped at the first one that failed. It now fetches the rest and reports the failures at the end.
+
+### Docs
+- The README explains how to get access to `gpttrace-1b`.
+- Four statements were too broad. A plain install runs everything on the CPU on Windows, not on Linux, where the PyTorch models use an NVIDIA card. The npx route gets the CPU build of PyTorch on Windows, not on Linux. A split between models lowers the confidence by one level, not always to low, and "The models disagree" appears only when the confidence is low.
+- npx can't find the command from inside a clone of this repository. The README says to run it from another folder.
+
 ## [2.1.0] - 2026-12-28
 
 Fix suggestions are gone: ai-detect highlights machine-style writing and names the pattern, and no longer tells you how to rewrite it ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). That removes a key from the MCP result, hence the minor version. Also: MCP errors reach the client again under SDK 2.x, and the PyTorch models pick the GPU with the most free memory.

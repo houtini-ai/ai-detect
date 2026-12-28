@@ -46,7 +46,7 @@ The figures in the schematic are illustrative, not from a scan. `screenshots/res
 The order is deliberate: the verdict and how far to trust it come first, the evidence second.
 
 - **Document score** is the calibrated score of the passages. It is the number to quote.
-- **Confidence** drops to low when the text is under about 150 words, when the score is near 50%, or when the models disagree.
+- **Confidence** is low when the text is under about 150 words or the score is near 50%. When the models disagree it drops by one level.
 - **Sentence shading** is a rough signal. In the local evaluation the best model caught 42% of AI sentences at a 5% false-positive rate; on passages the same model caught all of them.
 - **Raw and calibrated.** A model's raw percentage is what it printed. Its calibrated value is that same score re-read so 50% means "about 5% of human text scores this high". The two can differ a great deal: one model's raw 99.9% sits at its calibrated 50%.
 
