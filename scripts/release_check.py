@@ -31,7 +31,8 @@ NPM = shutil.which("npm") or "npm"
 
 ALLOWED = re.compile(
     r"^(package\.json|README\.md|LICENSE|CHANGELOG\.md|THIRD-PARTY-MODELS\.md|pyproject\.toml|"
-    r"bin/[\w.-]+\.js|ai_detect/[\w/.-]+\.(py|js|css|html|json)|ai_detect/_vendor/LICENSE-conpara)$")
+    r"bin/[\w.-]+\.js|ai_detect/[\w/.-]+\.(py|js|css|html|json)|ai_detect/_vendor/LICENSE-conpara|"
+    r"ai_detect/web/static/(FONTS-LICENSE\.txt|(jetbrains-mono|newsreader|schibsted-grotesk)\.woff2))$")
 FORBIDDEN = re.compile(
     r"(^|/)(tests?|docs|examples|eval_cache|scripts|node_modules|\.venv|\.git|__pycache__)/|"
     r"\.(env|pem|key|safetensors|onnx|bin|pt|pyc|png|jpe?g|tgz|mcpb|log)$|(^|/)\.env", re.IGNORECASE)
@@ -182,7 +183,9 @@ def check_tarball():
     for name in files:
         print("    " + name)
     for needed in ("LICENSE", "THIRD-PARTY-MODELS.md", "pyproject.toml", "bin/launch.js",
-                   "ai_detect/server.py", "ai_detect/web/static/index.html"):
+                   "ai_detect/server.py", "ai_detect/web/static/index.html",
+                   "ai_detect/web/static/FONTS-LICENSE.txt", "ai_detect/web/static/schibsted-grotesk.woff2",
+                   "ai_detect/web/static/newsreader.woff2", "ai_detect/web/static/jetbrains-mono.woff2"):
         if needed not in files:
             die(f"{needed} is missing from the tarball")
     print("  only whitelisted files; no local paths or credential-shaped strings")
