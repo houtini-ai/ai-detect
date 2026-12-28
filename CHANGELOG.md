@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.1] - 2026-12-28
 
 ### Fixed
 - **`gpttrace-1b` failed with a cut-off 401 error and an offer to retry.** Its authors now approve each download on Hugging Face, so a new user can't fetch it straight away and a retry never helps. The command line, the dashboard and the MCP tools now say so, with the page to ask on and the token to set (`HF_TOKEN`). `ai-detect models` and the dashboard show "needs access" beside it, and `list_models` and `get_model_status` return a `gated` field. Copies already downloaded are unaffected.

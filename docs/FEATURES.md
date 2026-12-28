@@ -78,7 +78,7 @@ A model that is not on disk is downloaded first, with a progress bar on stderr. 
 
 ```
 $ ai-detect --version
-ai-detect 2.1.0
+ai-detect 2.1.1
 ```
 Exit code 0.
 
@@ -546,7 +546,7 @@ When a needed model is not on disk the same tools return, at once:
  "default_port": 18795,
  "port_fell_back": false,
  "history_enabled": true,
- "version": "2.1.0",
+ "version": "2.1.1",
  "message": "The ai-detect dashboard is at http://127.0.0.1:18795"
 }
 ```
