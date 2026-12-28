@@ -152,7 +152,7 @@ def screenshots_section():
         "result-ensemble": "Result of a five-model ensemble scan of the same page: the verdict, the text shaded by the combined calibrated score, and five models' scores for one sentence",
         "ensemble-sentences-table": "Sentence table with one calibrated column per model, agreement dots and the combined score",
         "tells-panel": "Structure and style tells; the selected tell is highlighted in the text",
-        "flagged-panel": "Flagged tab: every flagged sentence with the patterns it matched",
+        "flagged-panel": "Flagged tab, on the bundled AI sample: every flagged sentence with the patterns it matched",
         "models-panel": "Models tab: each model's facts and its view of the document",
         "signals-perplexity": "Signals tab: sentence-length variation, GPT-2 perplexity and burstiness, passages",
         "compare": "Before/after compare (the two bundled example files)",

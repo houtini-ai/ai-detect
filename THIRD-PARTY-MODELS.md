@@ -21,6 +21,10 @@ Licences and sizes were read from each model card and the Hugging Face API on 24
 - **CC BY-SA 4.0** (gpttrace-150m, gpttrace-1b): the GPTTrace cards say the weights are share-alike because part of the human training text is from Wikipedia. Running the model to score text places no condition on your text or on ai-detect's code. If you redistribute the weights, or publish a model adapted from them, you must credit the authors and release it under the same licence. ai-detect only downloads the files from the authors' repository at run time.
 - This is a plain-language summary, not legal advice.
 
+## Fonts
+
+The dashboard bundles three fonts, all under the SIL Open Font License 1.1: Schibsted Grotesk, Newsreader and JetBrains Mono. The copyright notices and the licence text are in `ai_detect/web/static/FONTS-LICENSE.txt`.
+
 ## Vendored code
 
 `ai_detect/_vendor/conpara_unicode.py` is the input normaliser from https://github.com/SES-Lab-OTH/deberta-conpara (MIT, Copyright (c) 2026 Mohamed Mady), carried unmodified because the DeBERTa-ConPara model is only robust when its input goes through exactly that normaliser. Its licence text is in `ai_detect/_vendor/LICENSE-conpara`.

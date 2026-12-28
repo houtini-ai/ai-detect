@@ -203,13 +203,16 @@ def capture(url):
             if page.locator(".card[data-t]").count():
                 page.click(".card[data-t] >> nth=0")
             shot("tells-panel")
-            page.click('.side [data-p="flagged"]'); shot("flagged-panel")
             page.click('.side [data-p="models"]'); shot("models-panel")
             page.click('.side [data-p="signals"]'); shot("signals-perplexity")
             go("#/compare", "#compare-form")
             page.fill("#cmp-a", read("ai-sample.txt")); page.fill("#cmp-b", read("human-sample.txt"))
             page.click("#compare-form .primary"); page.wait_for_selector("#compare-result table", timeout=600000)
             shot("compare", full=True)
+            # The Flagged tab, on the bundled AI sample: it has patterns to show.
+            page.click('#compare-result a:has-text("Open the full result") >> nth=0')
+            page.wait_for_selector(".verdict .label")
+            page.click('.side [data-p="flagged"]'); shot("flagged-panel")
             go("#/models", "table"); shot("models", full=True)
             go("#/history", "h1"); shot("history")
             if theme == "light":

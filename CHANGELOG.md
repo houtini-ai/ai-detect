@@ -1,8 +1,12 @@
 # Changelog
 
-## [2.1.0] - 2026-12-05
+## [2.1.0] - 2026-12-28
 
 Fix suggestions are gone: ai-detect highlights machine-style writing and names the pattern, and no longer tells you how to rewrite it ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). That removes a key from the MCP result, hence the minor version. Also: MCP errors reach the client again under SDK 2.x, and the PyTorch models pick the GPU with the most free memory.
+
+### Added
+- **The dashboard uses Houtini's typefaces.** Schibsted Grotesk, Newsreader and JetBrains Mono are bundled with the package (144 KB, SIL Open Font License) and served from your own machine, so the dashboard still makes no external requests. Pattern matches are shown as labels, the chosen models are highlighted on the Scan page, and the header carries the Houtini mark.
+- A new logo: the Houtini H with ai-detect underneath.
 
 ### Removed
 - **Fix suggestions, everywhere** ([#2](https://github.com/houtini-ai/ai-detect/issues/2)). ai-detect highlights machine-style writing; it no longer tells you how to rewrite it. Sentence-pattern findings are now `{pattern, match, start, end}`, and structure, style and visual tells have no `suggestion` key. The CLI drops its `->` advice lines and the `: try ...` after each pattern; the CSV export's `suggestions` column is now `matches` (the matched words); the HTML report's tells table shows Detail in place of Suggestion. **This changes the MCP result shape**: a client that read `suggestion` from `flagged_sentences[].diagnostics` or `structure_and_style.tells` will find it missing.
@@ -12,13 +16,16 @@ Fix suggestions are gone: ai-detect highlights machine-style writing and names t
 ### Fixed
 - **MCP errors arrived with no reason.** With version 2 of the MCP Python SDK, which `mcp>=1.10,<3` resolves to on a fresh install, a tool's error text reaches the client only when the tool raises the SDK's `ToolError`. ai-detect raised `ValueError`, `RuntimeError` and `OSError`, so every failure (an unknown model, a missing file, URL input without Playwright, a failed job) reached the client as `Error executing tool <name>` and nothing more. Those three are now re-raised as `ToolError` at the tool boundary, so the message gets through; anything else is still treated by the SDK as a crash and logged. Checked against SDK 2.3.0 and 1.10.1.
 
+- The Models, History and Compare tables scroll inside their own box on a phone-width screen. The Models page used to push the whole page sideways.
+
 ### Changed
 - **The PyTorch models (`desklib`, `tabularis`, `conpara`) use the GPU with the most free memory**, not always the first. Free memory is read from `nvidia-smi` and matched to PyTorch's devices by UUID, because `torch.cuda.mem_get_info` creates a CUDA context on every device it is asked about and holds it for the life of the process (seen on two RTX 4090s: a context appeared on the card queried and nothing else). Under `--device auto`, a model that would not fit on even the emptiest GPU, with 1 GB to spare, runs on the CPU and says so in the log; `--device cuda` still tries the emptiest GPU. Without `nvidia-smi`, the first device is used, as before.
 
 ### Docs
+- The README and `docs/HOW-IT-WORKS.md` had a full language edit. The README's sample output still showed the old fix suggestions; it's now real output from this version, on a sample file that ships in the repo.
 - GPU routes rewritten with measurements from Windows 11 on two RTX 4090s, 5 Dec 2026. `desklib` was about fourteen times faster on CUDA: 158 ms against 2,312 ms for 64 sentences, both on PyTorch 2.14.1+cu130. The ONNX models gained little or nothing on DirectML, so the advice for them is to stay on the CPU. Install steps for a CUDA build of PyTorch, and why the npx route doesn't get one.
 - The README says what an MCP client sees when a call fails, and the Limits section lists which models have been run on a GPU.
-- All screenshots retaken on 5 Dec 2026 to show the Flagged tab. The worked example moved a little since 25 Nov (ensemble 13.7% to 13.4%, `gpttrace-150m` alone 6.3% to 4.7%); the code from before this change gives identical scores on the bundled examples (checked with `light`), and the patterns never feed the score, so the drift comes from the environment, not from this change. The README quotes the new run (`docs/eval-data/worked-example-2026-12-05.json`); `docs/MODEL-EVAL-2026-11.md` keeps the 25 Nov one.
+- All screenshots retaken on 28 Dec 2026 to show the Flagged tab and the new typefaces. The worked example's figures have moved a little since 25 Nov (ensemble 13.7% to 13.3%, `gpttrace-150m` alone 6.3% to 4.5%). The scoring code hasn't changed: on the bundled sample, `light` gives the same scores before and after this release's changes. The README quotes the new run (`docs/eval-data/worked-example-2026-12-28.json`), and `docs/MODEL-EVAL-2026-11.md` keeps the 25 Nov one.
 - `scripts/build_features_doc.py` read SDK 1.x field names (`inputSchema`, `readOnlyHint`) and failed under SDK 2.x. It reads either now.
 
 ### Tests

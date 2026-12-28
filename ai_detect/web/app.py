@@ -263,7 +263,9 @@ async def _body(request):
 
 def _static(name, media_type):
     data = resources.files("ai_detect").joinpath("web/static/" + name).read_bytes()
-    return Response(data, media_type=media_type, headers={"Cache-Control": "no-store"})
+    # Fonts never change under a name; everything else must follow an upgrade at once.
+    cache = "max-age=31536000, immutable" if name.endswith(".woff2") else "no-store"
+    return Response(data, media_type=media_type, headers={"Cache-Control": cache})
 
 
 def _api(handler):
@@ -286,7 +288,9 @@ async def index(request):
 
 async def asset(request):
     name = request.path_params["name"]
-    kinds = {"app.css": "text/css; charset=utf-8", "app.js": "text/javascript; charset=utf-8"}
+    kinds = {"app.css": "text/css; charset=utf-8", "app.js": "text/javascript; charset=utf-8",
+             "schibsted-grotesk.woff2": "font/woff2", "newsreader.woff2": "font/woff2",
+             "jetbrains-mono.woff2": "font/woff2"}
     if name not in kinds:
         return PlainTextResponse("not found", status_code=404)
     return _guard(request) or _static(name, kinds[name])

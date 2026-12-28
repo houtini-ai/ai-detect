@@ -78,7 +78,7 @@ A model that is not on disk is downloaded first, with a progress bar on stderr. 
 
 ```
 $ ai-detect --version
-ai-detect 2.0.1
+ai-detect 2.1.0
 ```
 Exit code 0.
 
@@ -485,7 +485,7 @@ Scores are evidence, not proof. Report the document score with its confidence an
    "{id, label, severity, example, detail}"
   ]
  },
- "scan_id": "20261205-200506-52cc9c",
+ "scan_id": "20261228-091216-888b0a",
  "dashboard_url": "str",
  "source": {
   "kind": "text",
@@ -545,7 +545,7 @@ When a needed model is not on disk the same tools return, at once:
  "default_port": 18795,
  "port_fell_back": false,
  "history_enabled": true,
- "version": "2.0.1",
+ "version": "2.1.0",
  "message": "The ai-detect dashboard is at http://127.0.0.1:18795"
 }
 ```
@@ -612,7 +612,7 @@ From npm (2.0.0, published 25 Nov 2026) the client's command is `npx` with `"arg
 
 ## 5. Web UI
 
-Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, or it starts by itself the first time an MCP tool runs. Address: `http://127.0.0.1:8765`, or the next free port; `AI_DETECT_PORT` changes the first port tried. Bound to 127.0.0.1 only; requests with any other Host header get 403; cross-site writes are refused. No external requests, no web fonts, no telemetry, no build step: three static files (`ai_detect/web/static/`).
+Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, or it starts by itself the first time an MCP tool runs. Address: `http://127.0.0.1:8765`, or the next free port; `AI_DETECT_PORT` changes the first port tried. Bound to 127.0.0.1 only; requests with any other Host header get 403; cross-site writes are refused. No external requests (the fonts are bundled), no telemetry, no build step: plain static files (`ai_detect/web/static/`).
 
 | Page | What it does |
 |---|---|
@@ -767,8 +767,8 @@ All from scans made on 25 Nov 2026, on CPU. The worked example is a Substack art
 | `docs/screenshots/ensemble-sentences-table-dark.png` | Sentence table with one calibrated column per model, agreement dots and the combined score (dark theme) |
 | `docs/screenshots/ensemble-sentences-table-light.png` | Sentence table with one calibrated column per model, agreement dots and the combined score (light theme) |
 | `docs/screenshots/export-html-report-light.png` | The exported HTML report (light theme) |
-| `docs/screenshots/flagged-panel-dark.png` | Flagged tab: every flagged sentence with the patterns it matched (dark theme) |
-| `docs/screenshots/flagged-panel-light.png` | Flagged tab: every flagged sentence with the patterns it matched (light theme) |
+| `docs/screenshots/flagged-panel-dark.png` | Flagged tab, on the bundled AI sample: every flagged sentence with the patterns it matched (dark theme) |
+| `docs/screenshots/flagged-panel-light.png` | Flagged tab, on the bundled AI sample: every flagged sentence with the patterns it matched (light theme) |
 | `docs/screenshots/history-dark.png` | History page (dark theme) |
 | `docs/screenshots/history-light.png` | History page (light theme) |
 | `docs/screenshots/models-dark.png` | Models page: size, licence, RAID rank with source, download state (dark theme) |

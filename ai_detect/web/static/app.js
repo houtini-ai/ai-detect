@@ -204,13 +204,14 @@ function pageView(r, tells) {
 }
 const tellCard = (t) => `<div class="card click" data-t="${t.n}"><div><b>${t.n + 1}. ${esc(t.label)}</b><span class="sev ${esc(t.severity)}">${esc(t.severity)}</span></div>
   ${t.example ? `<q>${esc(t.example)}</q>` : ''}${t.detail ? `<div class="hint">${esc(t.detail)}</div>` : ''}</div>`;
+const chips = (s) => `<div class="chips">${s.diagnostics.map((d) => `<span class="chip"><b>${esc(d.match)}</b> ${esc(d.pattern.replace(/_/g, ' '))}</span>`).join('')}</div>`;
 function sentenceCard(r, s) {
   if (!s) return '<p class="empty">Click a sentence to see why it scored the way it did.</p>';
   const rows = r.models.map((m) => `<dt>${esc(m)}${s.flags && s.flags[m] ? ' <span class="sev high">flag</span>' : ''}</dt><dd>${pct(s.calibrated ? s.calibrated[m] : s.scores[m])} <span class="hint">raw ${pct(s.scores[m])}</span></dd>`).join('');
   return `<div class="card"><q>${esc(s.sentence)}</q></div>
   <h2>Model scores</h2><dl class="kv">${rows}${r.models.length > 1 ? `<dt>Combined (calibrated mean)</dt><dd>${pct(score(s))}</dd><dt>Agreement</dt><dd>${s.agreement} of ${r.models.length}</dd>` : ''}${s.perplexity != null ? `<dt>GPT-2 perplexity</dt><dd>${s.perplexity}</dd>` : ''}</dl>
-  <h2 style="margin-top:18px">Why</h2>${(s.why || []).map((w) => `<div class="card">${esc(w)}</div>`).join('') || '<p class="hint">Nothing specific: the score comes from the model alone.</p>'}
-  ${(s.diagnostics || []).length ? `<h2 style="margin-top:18px">Patterns</h2>${s.diagnostics.map((d) => `<div class="card"><b>${esc(d.match)}</b> <span class="hint">${esc(d.pattern.replace(/_/g, ' '))}</span></div>`).join('')}` : ''}`;
+  <h2 style="margin-top:18px">Why</h2>${(s.why || []).filter((w) => !(s.diagnostics || []).some((d) => w.startsWith(d.pattern.replace(/_/g, ' ') + ':'))).map((w) => `<div class="card">${esc(w)}</div>`).join('') || '<p class="hint">Nothing specific: the score comes from the model alone.</p>'}
+  ${(s.diagnostics || []).length ? `<h2 style="margin-top:18px">Patterns</h2>${chips(s)}` : ''}`;
 }
 function sidePanels(r, tells) {
   const flagged = r.sentences.filter((s) => score(s) != null && (score(s) >= 0.5 || (s.diagnostics || []).length)).sort((a, b) => score(b) - score(a));
@@ -227,7 +228,7 @@ function sidePanels(r, tells) {
   return {
     sentence: sentenceCard(r, null),
     tells: `<p class="hint">${esc(r.tells.note)}</p>${tells.length ? `<p class="hint mono">${sum.total || tells.length} hits, ${sum.distinct || ''} kinds${sum.per_1000_words ? ', ' + sum.per_1000_words + ' per 1,000 words' : ''}</p>` + tells.map(tellCard).join('') : '<p class="empty">No structure or style tells found.</p>'}`,
-    flagged: flagged.length ? flagged.map((s) => `<div class="card click" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).map((d) => `<div class="hint"><b>${esc(d.match)}</b>: ${esc(d.pattern.replace(/_/g, ' '))}</div>`).join('') || '<div class="hint">No pattern matched: the score comes from the model alone.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
+    flagged: flagged.length ? flagged.map((s) => `<div class="card click" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).length ? chips(s) : '<div class="hint">No pattern matched: the score comes from the model alone.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
     models: models + (r.ensemble ? `<p class="hint">${esc(r.ensemble.note)}</p>` : '') + `<p class="hint">${esc((r.operating_point || {}).note || '')}</p>`,
     signals: `<h2>Sentence length</h2><dl class="kv"><dt>Mean words</dt><dd>${tm.mean ?? ''}</dd><dt>Variation (CV)</dt><dd>${tm.cv ?? ''}</dd><dt>Reading</dt><dd>${esc(tm.verdict || '')}</dd></dl>
       <h2 style="margin-top:18px">Perplexity and burstiness</h2>${p ? `<dl class="kv"><dt>Document perplexity</dt><dd>${p.document}</dd><dt>Mean per sentence</dt><dd>${p.mean}</dd><dt>Burstiness (spread)</dt><dd>${p.burstiness}</dd><dt>Burstiness (CV)</dt><dd>${p.burstiness_cv}</dd></dl><p class="hint">${esc(p.note)}</p>` : '<p class="hint">Not run. Tick "Perplexity and burstiness" on the scan form.</p>'}
@@ -245,8 +246,8 @@ async function resultPage(id) {
   main.innerHTML = `<section class="page">${verdictStrip(r)}
     ${r.assessment.notes.length ? `<ul class="notes">${r.assessment.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
     <div class="toolbar"><div class="seg" id="view"><button aria-pressed="true" data-v="text">Text</button><button aria-pressed="false" data-v="table">Sentences</button>${hasPage ? '<button aria-pressed="false" data-v="page">Page</button>' : ''}</div>
-      <span class="hint mono">${esc(r.models.join(' + '))} · ${r.words} words · ${esc(r.created || '')}</span><span class="sp"></span>
-      <a class="ghost" href="/api/scans/${esc(id)}/export.html" style="text-decoration:none">Report (HTML)</a><a class="ghost" href="/api/scans/${esc(id)}/export.csv" style="text-decoration:none">CSV</a><a class="ghost" href="/api/scans/${esc(id)}/export.json" style="text-decoration:none">JSON</a><button class="ghost danger" id="del">Delete</button></div>
+      <span class="hint mono">${esc(r.models.join(' + '))} · ${r.words} words · ${esc((r.created || '').replace('T', ' ').slice(0, 16))}</span><span class="sp"></span>
+      <a class="ghost" href="/api/scans/${esc(id)}/export.html">Report (HTML)</a><a class="ghost" href="/api/scans/${esc(id)}/export.csv">CSV</a><a class="ghost" href="/api/scans/${esc(id)}/export.json">JSON</a><button class="ghost danger" id="del">Delete</button></div>
     <div class="work"><div id="left"></div>
       <aside class="side" aria-label="Details"><div class="tabs" role="tablist">${['sentence', 'flagged', 'tells', 'models', 'signals'].map((t, i) => `<button role="tab" data-p="${t}" aria-selected="${i === 0}">${t[0].toUpperCase() + t.slice(1)}${t === 'tells' ? ` <span class="mono">${tells.length}</span>` : ''}</button>`).join('')}</div><div id="panel"></div></aside></div></section>`;
   const left = $('#left'), panel = $('#panel');
@@ -323,8 +324,8 @@ async function comparePage() {
         ? row('Document score, raw', c.document_ai_pct, '%') + row('Mean sentence score, raw', c.sentence_ai_pct, '%') + row('Sentences over 50%, raw', c.flagged_sentences)
         : row('Mean sentence score', c.sentence_ai_pct, '%');
       $('#compare-result').innerHTML = `<div class="cols" style="margin-top:28px"><div><h2>Before</h2>${verdictStrip(a, true)}<p><a href="#/scan/${esc(a.scan_id)}">Open the full result</a></p></div><div><h2>After</h2>${verdictStrip(b, true)}<p><a href="#/scan/${esc(b.scan_id)}">Open the full result</a></p></div></div>
-        <table style="margin-top:20px"><thead><tr><th>Measure</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead><tbody>
-        ${row('Verdict', c.verdicts)}${row('Document score', c.calibrated_document_pct, '%')}${row('Sentences flagged', c.operating_point_flagged)}${rawRows}${row('Sentence pattern hits', c.patterns)}${row('Structure and style tells', c.tells)}</tbody></table>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Before and after"><table style="margin-top:20px"><thead><tr><th>Measure</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th></tr></thead><tbody>
+        ${row('Verdict', c.verdicts)}${row('Document score', c.calibrated_document_pct, '%')}${row('Sentences flagged', c.operating_point_flagged)}${rawRows}${row('Sentence pattern hits', c.patterns)}${row('Structure and style tells', c.tells)}</tbody></table></div>
         ${isRaw ? '<p class="hint">Rows marked raw are the model\'s own probabilities before calibration. The verdict and the document score are read at the calibrated operating point, as on the result page.</p>' : ''}`;
     });
   });
@@ -333,7 +334,7 @@ async function comparePage() {
 // ---------------------------------------------------------------- batch
 const scanRows = (rows) => rows.map((x) => x.error ? `<tr><td>${esc(x.label)}</td><td colspan="6" style="color:var(--ai)">${esc(x.error)}</td></tr>`
   : `<tr class="link" data-open="${esc(x.scan_id)}"><td>${esc(x.title || x.label)}<div class="hint">${esc(x.kind === 'url' ? x.label : (x.created || '').replace('T', ' '))}</div></td><td>${esc(x.verdict)}</td><td class="num">${x.calibrated_document_pct ?? x.document_ai_pct ?? ''}%</td><td class="num">${x.sentence_ai_pct ?? ''}%${x.raw_scale ? ' <span class="hint">raw</span>' : ''}</td><td class="num">${x.flagged ?? ''}</td><td class="num">${x.tells ?? ''}</td><td class="num">${x.words ?? ''}</td></tr>`).join('');
-const scanTable = (rows) => `<table><thead><tr><th>Source</th><th>Verdict</th><th class="num" title="Calibrated document score, as on the result page">Document</th><th class="num" title="Mean sentence score. Marked raw when one model ran: its own probabilities, before calibration">Sentences</th><th class="num">Flagged</th><th class="num">Tells</th><th class="num">Words</th></tr></thead><tbody>${scanRows(rows)}</tbody></table>`;
+const scanTable = (rows) => `<div class="tablewrap" tabindex="0" role="region" aria-label="Scans"><table><thead><tr><th>Source</th><th>Verdict</th><th class="num" title="Calibrated document score, as on the result page">Document</th><th class="num" title="Mean sentence score. Marked raw when one model ran: its own probabilities, before calibration">Sentences</th><th class="num">Flagged</th><th class="num">Tells</th><th class="num">Words</th></tr></thead><tbody>${scanRows(rows)}</tbody></table></div>`;
 main.addEventListener('click', (e) => { const row = e.target.closest('tr[data-open]'); if (row) location.hash = '#/scan/' + row.dataset.open; });
 async function batchPage() {
   main.replaceChildren($('#t-batch').content.cloneNode(true));
@@ -368,13 +369,13 @@ async function modelsPage() {
   const draw = () => {
     main.innerHTML = `<section class="page"><h1>Models</h1>
       <p class="lede">Weights download from Hugging Face on first use and are cached on this machine. RAID ranks are from the leaderboard's all-attacks view, read on the date shown. They describe whole documents, not single sentences.</p>
-      <table><thead><tr><th>Model</th><th class="num">Size</th><th>Licence</th><th>RAID</th><th>Runs on</th><th>Status</th><th></th></tr></thead><tbody>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Models"><table><thead><tr><th>Model</th><th class="num">Size</th><th>Licence</th><th>RAID</th><th>Runs on</th><th>Status</th><th></th></tr></thead><tbody>
       ${STATE.models.map((m) => `<tr><td><b style="color:var(--text)">${esc(m.id)}</b>${m.id === STATE.default_model ? ' <span class="hint">default</span>' : ''}<div>${esc(m.label)}</div><div class="hint">${esc(m.summary)} <a href="${esc(m.card)}" target="_blank" rel="noreferrer">model card</a></div>${m.caveats.map((c) => `<div class="hint">${esc(c)}</div>`).join('')}</td>
         <td class="num">${size(m.approx_mb)}</td><td>${esc(m.licence)}</td>
         <td>${m.raid ? `<span class="mono">#${m.raid.rank} of ${m.raid.of}</span><div class="hint">${m.raid.score} ${esc(m.raid.metric)}<br>read ${esc(m.raid.read)}, <a href="${esc(m.raid.source)}" target="_blank" rel="noreferrer">source</a></div>` : 'unranked'}</td>
         <td>${esc(m.runtime)}${m.extra ? `<div class="hint">extra: ${esc(m.extra)}</div>` : ''}</td>
         <td><span class="state ${esc(m.status)}">${esc(m.status.replace('_', ' '))}</span>${m.status === 'downloading' ? `<div class="bar" style="margin-top:6px"><i style="width:${m.percent}%"></i></div><div class="hint mono">${m.percent}%${etaText(m.eta_seconds)}</div>` : ''}${m.error ? `<div class="hint" style="color:var(--ai)">${esc(m.error)}</div>` : ''}</td>
-        <td>${m.status === 'ready' || m.status === 'downloading' ? '' : `<button class="ghost" data-dl="${esc(m.id)}">${m.status === 'failed' ? 'Retry' : 'Download'}</button>`}</td></tr>`).join('')}</tbody></table></section>`;
+        <td>${m.status === 'ready' || m.status === 'downloading' ? '' : `<button class="ghost" data-dl="${esc(m.id)}">${m.status === 'failed' ? 'Retry' : 'Download'}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`;
   };
   draw();
   main.onclick = async (e) => { const b = e.target.closest('[data-dl]'); if (b) { await api(`/api/models/${b.dataset.dl}/download`, { method: 'POST' }); await loadState(); draw(); } };

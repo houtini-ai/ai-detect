@@ -1,37 +1,37 @@
 {
  "what": "What ai-detect reported for one web page on one day. A demonstration of the tool, not a finding about the page or whoever wrote it. No page text is kept here.",
  "url": "https://theaiengineer.substack.com/p/how-deepseek-distilled-r1",
- "date": "2026-12-05",
+ "date": "2026-12-28",
  "device": "cpu",
- "version": "2.0.1",
+ "version": "2.1.0",
  "default_model": "gpttrace-150m",
  "single": {
-  "scan_id": "20261205-193842-4d9da3",
-  "created": "2026-12-05T19:38:42",
+  "scan_id": "20261228-091446-9b8c61",
+  "created": "2026-12-28T09:14:46",
   "models": [
    "gpttrace-150m"
   ],
-  "words": 2064,
+  "words": 2068,
   "sentences_scored": 151,
   "passages": 17,
   "assessment": {
    "label": "Likely human",
-   "ai_pct": 4.7,
+   "ai_pct": 4.5,
    "confidence": "high",
    "notes": [],
    "breakdown": {
     "ai": 2,
-    "uncertain": 10,
+    "uncertain": 9,
     "human": 89
    }
   },
-  "document_ai_pct_raw_or_ensemble": 6.0,
-  "mean_sentence_pct_raw_or_ensemble": 63.0,
+  "document_ai_pct_raw_or_ensemble": 5.5,
+  "mean_sentence_pct_raw_or_ensemble": 62.8,
   "sentences_over_half": 99,
   "operating_point": {
-   "flagged_sentences": 9,
+   "flagged_sentences": 10,
    "flagged_passages": 2,
-   "calibrated_document_pct": 4.7,
+   "calibrated_document_pct": 4.5,
    "target_fpr": 0.05
   },
   "per_model": null,
@@ -98,7 +98,7 @@
   "page": {
    "page": {
     "width": 1366,
-    "height": 12113,
+    "height": 12084,
     "viewport": [
      1366,
      900
@@ -108,8 +108,8 @@
   }
  },
  "ensemble": {
-  "scan_id": "20261205-194008-420b6d",
-  "created": "2026-12-05T19:40:08",
+  "scan_id": "20261228-091553-61b5d2",
+  "created": "2026-12-28T09:15:53",
   "models": [
    "gpttrace-150m",
    "desklib",
@@ -117,12 +117,12 @@
    "tabularis",
    "light"
   ],
-  "words": 2064,
+  "words": 2068,
   "sentences_scored": 151,
   "passages": 17,
   "assessment": {
    "label": "Likely human",
-   "ai_pct": 13.4,
+   "ai_pct": 13.3,
    "confidence": "high",
    "notes": [
     "All 5 models agree."
@@ -133,48 +133,48 @@
     "human": 92
    }
   },
-  "document_ai_pct_raw_or_ensemble": 13.4,
+  "document_ai_pct_raw_or_ensemble": 13.3,
   "mean_sentence_pct_raw_or_ensemble": 23.2,
   "sentences_over_half": 1,
   "operating_point": {
    "flagged_sentences": 1,
    "flagged_passages": 1,
-   "calibrated_document_pct": 13.4,
+   "calibrated_document_pct": 13.3,
    "target_fpr": 0.05
   },
   "per_model": {
    "gpttrace-150m": {
-    "model_ai_pct": 63.0,
+    "model_ai_pct": 62.8,
     "ai_count_raw": 99,
-    "document_ai_pct": 6.0,
+    "document_ai_pct": 5.5,
     "document_flag": false,
-    "flagged_sentences": 9
+    "flagged_sentences": 10
    },
    "desklib": {
-    "model_ai_pct": 51.7,
+    "model_ai_pct": 52.0,
     "ai_count_raw": 74,
-    "document_ai_pct": 4.6,
+    "document_ai_pct": 4.7,
     "document_flag": false,
     "flagged_sentences": 3
    },
    "gpttrace-1b": {
     "model_ai_pct": 66.4,
     "ai_count_raw": 100,
-    "document_ai_pct": 89.4,
+    "document_ai_pct": 88.9,
     "document_flag": false,
     "flagged_sentences": 21
    },
    "tabularis": {
-    "model_ai_pct": 61.0,
+    "model_ai_pct": 60.8,
     "ai_count_raw": 100,
     "document_ai_pct": 0.8,
     "document_flag": false,
-    "flagged_sentences": 9
+    "flagged_sentences": 8
    },
    "light": {
-    "model_ai_pct": 64.9,
+    "model_ai_pct": 65.1,
     "ai_count_raw": 109,
-    "document_ai_pct": 9.6,
+    "document_ai_pct": 10.1,
     "document_flag": false,
     "flagged_sentences": 0
    }
@@ -245,7 +245,7 @@
   "visual_tells": [],
   "perplexity": {
    "model": "openai-community/gpt2",
-   "document": 237.9,
+   "document": 237.8,
    "mean": 352.5,
    "burstiness": 321.0,
    "burstiness_cv": 0.91,
@@ -255,7 +255,7 @@
   "page": {
    "page": {
     "width": 1366,
-    "height": 12113,
+    "height": 12084,
     "viewport": [
      1366,
      900

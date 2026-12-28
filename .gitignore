@@ -60,3 +60,6 @@ settings.local.*
 
 # Evaluation texts fetched or generated locally (other people's writing; never committed)
 eval_cache/
+
+# Local live test suite (real MCP, real models, real Chrome); not published
+local-tests/

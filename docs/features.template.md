@@ -181,7 +181,7 @@ From npm (2.0.0, published 25 Nov 2026) the client's command is `npx` with `"arg
 
 ## 5. Web UI
 
-Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, or it starts by itself the first time an MCP tool runs. Address: `http://127.0.0.1:8765`, or the next free port; `AI_DETECT_PORT` changes the first port tried. Bound to 127.0.0.1 only; requests with any other Host header get 403; cross-site writes are refused. No external requests, no web fonts, no telemetry, no build step: three static files (`ai_detect/web/static/`).
+Start: `ai-detect serve` (opens the browser), or the MCP tool `open_dashboard`, or it starts by itself the first time an MCP tool runs. Address: `http://127.0.0.1:8765`, or the next free port; `AI_DETECT_PORT` changes the first port tried. Bound to 127.0.0.1 only; requests with any other Host header get 403; cross-site writes are refused. No external requests (the fonts are bundled), no telemetry, no build step: plain static files (`ai_detect/web/static/`).
 
 | Page | What it does |
 |---|---|
