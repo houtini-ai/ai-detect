@@ -16,6 +16,8 @@ Fix suggestions are gone: ai-detect highlights machine-style writing and names t
 
 ### Fixed
 - **MCP errors arrived with no reason.** With version 2 of the MCP Python SDK, which `mcp>=1.10,<3` resolves to on a fresh install, a tool's error text reaches the client only when the tool raises the SDK's `ToolError`. ai-detect raised `ValueError`, `RuntimeError` and `OSError`, so every failure (an unknown model, a missing file, URL input without Playwright, a failed job) reached the client as `Error executing tool <name>` and nothing more. Those three are now re-raised as `ToolError` at the tool boundary, so the message gets through; anything else is still treated by the SDK as a crash and logged. Checked against SDK 2.3.0 and 1.10.1.
+- Opening a second result in one visit left the first one's handlers running. The optional vision check was then sent twice, once with the earlier scan's screenshot.
+- Table rows, cards and page regions on the dashboard now work from the keyboard.
 - Sentences too short to score were missing from the dashboard's Text view: a style meant for a hidden link was hiding them. They're shown in grey now.
 - The Models, History and Compare tables scroll inside their own box on a phone-width screen. The Models page used to push the whole page sideways.
 

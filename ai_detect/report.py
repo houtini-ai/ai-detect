@@ -94,9 +94,9 @@ def to_html(report) -> str:
     # fetch, so the Houtini typefaces are used if installed.
     css = (
         ":root{--canvas:#fafafa;--surface:#fff;--text:#18181b;--body:#3f3f46;--muted:#5b5b66;--line:#e4e4e7;"
-        "--h1:#fdf3d9;--h2:#fbdda6;--h3:#f7bfa0;--h4:#ee9c97;--hl:#8a3b22;--ai:#d2451e;--mid:#b77a0b;--human:#8e8e99}"
+        "--h2:#fbdda6;--h3:#f7bfa0;--h4:#ee9c97;--hl:#8a3b22;--ai:#d2451e;--mid:#b77a0b;--human:#8e8e99}"
         "@media(prefers-color-scheme:dark){:root{--canvas:#09090b;--surface:#141417;--text:#fafafa;--body:#c9c9d1;--muted:#a1a1ac;--line:#27272a;"
-        "--h1:#29241a;--h2:#453413;--h3:#5c321d;--h4:#702b2b;--hl:#f0a58c;--ai:#f0704a;--mid:#d9a03a;--human:#7c7c87}}"
+        "--h2:#453413;--h3:#5c321d;--h4:#702b2b;--hl:#f0a58c;--ai:#f0704a;--mid:#d9a03a;--human:#7c7c87}}"
         "body{background:var(--canvas);color:var(--body);font:400 14px/21px 'Schibsted Grotesk',system-ui,sans-serif;max-width:860px;margin:0 auto;padding:32px 24px}"
         "header{margin-bottom:24px}header small,.meta,.note,.legend,footer{color:var(--muted);font-size:13px;line-height:18px}"
         "h1{margin:4px 0 8px;font-size:20px;line-height:28px;color:var(--text)}b{color:var(--text);font-weight:600}"

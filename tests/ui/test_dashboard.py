@@ -426,3 +426,55 @@ def test_narrow_viewport_stacks_layout(scanned):
     side_box = scanned.locator(".side").bounding_box()
     assert side_box["y"] > left_box["y"]
     assert unexpected(scanned) == []
+
+
+def open_two_results(page):
+    """Scan twice in one visit, so the second result follows a first one."""
+    ids = []
+    for text in (TEXT, TEXT + " We went back to the old one after about a week of that."):
+        page.goto(page.url.split("#")[0] + "#/")
+        page.wait_for_selector("#scan-form")
+        page.fill("#text", text)
+        page.click("#scan-form .primary")
+        page.wait_for_selector(".verdict .label", timeout=30000)
+        ids.append(page.url.rsplit("/", 1)[-1])
+    return ids
+
+
+def test_actions_open_on_the_second_result_too(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_two_results(page)
+    page.click("#more")
+    assert page.is_visible("#del")
+    assert unexpected(page) == []
+
+
+def test_vision_is_asked_once_and_only_about_the_open_scan(page):
+    first, second = open_two_results(page)
+    asked = []
+
+    def answer(route):
+        asked.append(route.request.url)
+        route.fulfill(json={"verdict": "ok", "model": "m", "local": True, "observations": []})
+    page.route("**/vision", answer)
+    # The form only shows for URL scans; the handler is what is under test.
+    page.evaluate("""() => { document.querySelector('#panel').innerHTML = `<form id="vision"><input id="v-end"><input id="v-model">
+        <input id="v-key"><input type="checkbox" id="v-remote"><button type="submit">Ask</button></form><div id="v-out"></div>`; }""")
+    page.click("#vision button")
+    page.wait_for_function("() => document.querySelector('#v-out').innerText.includes('ok')")
+    page.wait_for_timeout(300)
+    assert len(asked) == 1 and f"/{second}/" in asked[0], (first, asked)
+    assert unexpected(page) == []
+
+
+def test_rows_and_cards_work_from_the_keyboard(scanned):
+    scanned.click('.side [data-p="flagged"]')
+    scanned.locator("#panel .card.click").first.focus()
+    scanned.keyboard.press("Enter")
+    assert "model scores" in scanned.inner_text("#panel").lower()
+    scanned.goto(scanned.url.split("#")[0] + "#/history")
+    scanned.wait_for_selector("#h-on")
+    scanned.locator("tr.link").first.focus()
+    scanned.keyboard.press("Enter")
+    scanned.wait_for_selector(".verdict .label", timeout=10000)
+    assert unexpected(scanned) == []

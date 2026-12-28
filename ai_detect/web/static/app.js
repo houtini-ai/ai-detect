@@ -7,6 +7,9 @@ const pct = (p) => (p == null ? '' : Math.round(p * 100) + '%');
 const main = $('#main');
 let STATE = null;
 let poll = null;
+// Handlers a page puts on <main> end when that page is left. Without this each
+// result opened would keep answering clicks and submits meant for the next one.
+let leaving = new AbortController();
 
 async function api(path, options) {
   const res = await fetch(path, options && options.body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, ...options, body: JSON.stringify(options.body) } : options);
@@ -50,6 +53,9 @@ $('#theme').textContent = document.documentElement.className === 'dark' ? 'Light
 const routes = { '': scanPage, compare: comparePage, batch: batchPage, history: historyPage, models: modelsPage, scan: resultPage };
 async function route() {
   clearInterval(poll);
+  leaving.abort();
+  leaving = new AbortController();
+  main.onclick = null;
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
   const page = routes[name] || scanPage;
   $$('.top nav a').forEach((a) => a.toggleAttribute('aria-current', false));
@@ -201,7 +207,7 @@ function docView(r) {
 }
 function tableView(r) {
   const multi = r.models.length > 1;
-  const rows = r.sentences.filter((s) => s.label !== 'Skipped').map((s) => `<tr class="link" data-i="${s.index}">
+  const rows = r.sentences.filter((s) => s.label !== 'Skipped').map((s) => `<tr class="link" tabindex="0" data-i="${s.index}">
     <td>${esc(s.sentence)}</td>
     ${r.models.map((m) => `<td class="num"><span class="heat ${heat(s.calibrated ? s.calibrated[m] : s.scores[m])}" title="raw ${pct(s.scores[m])}">${pct(s.calibrated ? s.calibrated[m] : s.scores[m])}</span></td>`).join('')}
     ${multi ? `<td class="num"><span class="pips">${r.models.map((m) => `<i class="${s.flags[m] ? 'on' : ''}"></i>`).join('')}</span></td><td class="num"><span class="heat ${heat(score(s))}">${pct(score(s))}</span></td>` : ''}
@@ -215,11 +221,11 @@ function pageView(r, tells) {
   // whole-page tell (many regions) is drawn only while it is selected.
   const boxes = tells.filter((t) => t.rects && t.rects.length).flatMap((t) => t.rects.map((q, i) => ({ t, q, i })))
     .sort((a, b) => b.q[2] * b.q[3] - a.q[2] * a.q[3])
-    .map(({ t, q, i }) => `<div class="box ${t.family === 'visual' ? 'visual' : 'structure'}${t.rects.length > 6 ? ' wide' : ''}" data-t="${t.n}" title="${esc(t.label)}" style="left:${(q[0] / w) * 100}%;top:calc(${q[1]} * var(--k));width:${(q[2] / w) * 100}%;height:calc(${q[3]} * var(--k))">${i === 0 ? `<b>${t.n + 1}</b>` : ''}</div>`).join('');
+    .map(({ t, q, i }) => `<div class="box ${t.family === 'visual' ? 'visual' : 'structure'}${t.rects.length > 6 ? ' wide' : ''}" tabindex="0" data-t="${t.n}" title="${esc(t.label)}" style="left:${(q[0] / w) * 100}%;top:calc(${q[1]} * var(--k));width:${(q[2] / w) * 100}%;height:calc(${q[3]} * var(--k))">${i === 0 ? `<b>${t.n + 1}</b>` : ''}</div>`).join('');
   return `<div class="shot" id="shot"><img src="/api/scans/${esc(r.scan_id)}/screenshot.jpg" alt="Screenshot of the scanned page with flagged regions outlined">${boxes}</div>
   <p class="hint">Outlined regions are numbered to match the Tells panel. Red is the page's shape, amber is structure and style.${r.page.clipped_at ? ' The screenshot stops at ' + r.page.clipped_at + ' px.' : ''}</p>`;
 }
-const tellCard = (t) => `<div class="card click" data-t="${t.n}"><div><b>${t.n + 1}. ${esc(t.label)}</b><span class="sev ${esc(t.severity)}">${esc(t.severity)}</span></div>
+const tellCard = (t) => `<div class="card click" tabindex="0" data-t="${t.n}"><div><b>${t.n + 1}. ${esc(t.label)}</b><span class="sev ${esc(t.severity)}">${esc(t.severity)}</span></div>
   ${t.example ? `<q>${esc(t.example)}</q>` : ''}${t.detail ? `<div class="hint">${esc(t.detail)}</div>` : ''}</div>`;
 const chips = (s) => `<div class="chips">${s.diagnostics.map((d) => `<span class="chip"><b>${esc(d.match)}</b> ${esc(patternName(d))}</span>`).join('')}</div>`;
 function sentenceCard(r, s) {
@@ -245,7 +251,7 @@ function sidePanels(r, tells) {
   return {
     sentence: sentenceCard(r, null),
     tells: `<p class="hint">${esc(r.tells.note)}</p>${tells.length ? `<p class="hint mono">${sum.total || tells.length} hits, ${sum.distinct || ''} kinds${sum.per_1000_words ? ', ' + sum.per_1000_words + ' per 1,000 words' : ''}</p>` + tells.map(tellCard).join('') : '<p class="empty">No structure or style tells found.</p>'}`,
-    flagged: flagged.length ? flagged.map((s) => `<div class="card click" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).length ? chips(s) : '<div class="hint">No pattern matched: the score comes from the model alone.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
+    flagged: flagged.length ? flagged.map((s) => `<div class="card click" tabindex="0" data-i="${s.index}"><span class="heat ${heat(score(s))} mono">${pct(score(s))}</span><q>${esc(s.sentence)}</q>${(s.diagnostics || []).length ? chips(s) : '<div class="hint">No pattern matched: the score comes from the model alone.</div>'}</div>`).join('') : '<p class="empty">Nothing flagged and no pattern hits.</p>',
     models: models + (r.ensemble ? `<p class="hint">${esc(r.ensemble.note)}</p>` : '') + `<p class="hint">${esc((r.operating_point || {}).note || '')}</p>`,
     signals: `<h2>Sentence length</h2><dl class="kv"><dt>Mean words</dt><dd>${tm.mean ?? ''}</dd><dt>Variation</dt><dd>${tm.cv ?? ''}</dd><dt>Reading</dt><dd class="w">${esc(tm.verdict || '')}</dd></dl>
       <h2>Perplexity and burstiness</h2>${p ? `<dl class="kv"><dt>Document perplexity</dt><dd>${p.document}</dd><dt>Mean per sentence</dt><dd>${p.mean}</dd><dt>Burstiness (spread)</dt><dd>${p.burstiness}</dd><dt>Burstiness, relative to the mean</dt><dd>${p.burstiness_cv}</dd></dl><p class="hint">${esc(p.note)}</p>` : '<p class="hint">Not run. Tick "Perplexity and burstiness" on the scan form.</p>'}
@@ -256,7 +262,9 @@ function sidePanels(r, tells) {
   };
 }
 async function resultPage(id) {
+  const { signal } = leaving;
   const r = await api('/api/scans/' + encodeURIComponent(id));
+  if (signal.aborted) return;  // left before the scan loaded
   const tells = [...r.tells.structure, ...r.tells.visual];
   const panels = sidePanels(r, tells);
   const hasPage = r.source.has_screenshot && r.page;
@@ -308,9 +316,8 @@ async function resultPage(id) {
     const v = e.target.closest('#view button'); if (v) return view(v.dataset.v);
     const m = e.target.closest('#more'); if (m) return m.setAttribute('aria-expanded', $('.actions').classList.toggle('open'));
     const p = e.target.closest('.side [role=tab]'); if (p) return tab(p.dataset.p);
-  });
-  main.addEventListener('change', (e) => { if (e.target.id === 'weak') { localStorage.setItem('ai-detect-weak', e.target.checked ? 'on' : 'off'); const on = $('.s.on'); view('text'); if (on) $(`.s[data-i="${on.dataset.i}"]`).classList.add('on'); } });
-  main.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.s')) pickSentence(+e.target.dataset.i); });
+  }, { signal });
+  main.addEventListener('change', (e) => { if (e.target.id === 'weak') { localStorage.setItem('ai-detect-weak', e.target.checked ? 'on' : 'off'); const on = $('.s.on'); view('text'); if (on) $(`.s[data-i="${on.dataset.i}"]`).classList.add('on'); } }, { signal });
   main.addEventListener('submit', async (e) => {
     if (e.target.id !== 'vision') return;
     e.preventDefault();
@@ -319,7 +326,7 @@ async function resultPage(id) {
       const v = await api(`/api/scans/${encodeURIComponent(id)}/vision`, { body: { endpoint: $('#v-end').value, model: $('#v-model').value, api_key: $('#v-key').value, confirm_remote: $('#v-remote').checked } });
       out.innerHTML = `<div class="card"><b>${esc(v.verdict)}</b> <span class="hint">${esc(v.model)}, ${v.local ? 'local endpoint' : 'remote endpoint'}</span>${v.observations.map((o) => `<p>${esc(o)}</p>`).join('')}</div>`;
     } catch (err) { out.innerHTML = `<div class="error">${esc(err.message)}</div>`; }
-  });
+  }, { signal });
   $('#del').addEventListener('click', async () => { if (confirm('Delete this scan from history?')) { await api('/api/scans/' + encodeURIComponent(id), { method: 'DELETE' }); location.hash = '#/history'; } });
   view('text');
   tab(tells.length && !r.ai_count ? 'tells' : 'sentence');
@@ -352,8 +359,10 @@ async function comparePage() {
 
 // ---------------------------------------------------------------- batch
 const scanRows = (rows) => rows.map((x) => x.error ? `<tr><td>${esc(x.label)}</td><td colspan="6" class="bad">${esc(x.error)}</td></tr>`
-  : `<tr class="link" data-open="${esc(x.scan_id)}"><td>${esc(x.title || x.label)}<div class="hint">${esc(x.kind === 'url' ? x.label : when(x.created))}</div></td><td>${esc(x.headline || x.verdict)}</td><td class="num">${x.calibrated_document_pct ?? x.document_ai_pct ?? ''}%</td><td class="num">${x.sentence_ai_pct ?? ''}%${x.raw_scale ? ' <span class="hint">raw</span>' : ''}</td><td class="num">${x.flagged ?? ''}</td><td class="num">${x.tells ?? ''}</td><td class="num">${x.words ?? ''}</td></tr>`).join('');
+  : `<tr class="link" tabindex="0" data-open="${esc(x.scan_id)}"><td>${esc(x.title || x.label)}<div class="hint">${esc(x.kind === 'url' ? x.label : when(x.created))}</div></td><td>${esc(x.headline || x.verdict)}</td><td class="num">${x.calibrated_document_pct ?? x.document_ai_pct ?? ''}%</td><td class="num">${x.sentence_ai_pct ?? ''}%${x.raw_scale ? ' <span class="hint">raw</span>' : ''}</td><td class="num">${x.flagged ?? ''}</td><td class="num">${x.tells ?? ''}</td><td class="num">${x.words ?? ''}</td></tr>`).join('');
 const scanTable = (rows) => `<div class="tablewrap boxed" tabindex="0" role="region" aria-label="Scans"><table><thead><tr><th>Source</th><th>Verdict</th><th class="num" title="The document score, as on the result page">Document</th><th class="num" title="The average sentence score. Marked raw when one model ran: its own number, before adjustment">Sentences</th><th class="num">Flagged</th><th class="num">Tells</th><th class="num">Words</th></tr></thead><tbody>${scanRows(rows)}</tbody></table></div>`;
+// Sentences, table rows, cards and page regions act as buttons, so Enter works on them.
+main.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.s, tr.link, .card.click, .shot .box')) e.target.click(); });
 main.addEventListener('click', (e) => { const row = e.target.closest('tr[data-open]'); if (row) location.hash = '#/scan/' + row.dataset.open; });
 async function batchPage() {
   main.replaceChildren($('#t-batch').content.cloneNode(true));

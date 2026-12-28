@@ -146,8 +146,8 @@ def assess(report, n_models=1):
                                                 report["document_ai_pct"])
     notes = []
     if words == 0:
-        return {"label": "No prose to score", "headline": "No prose to score", "ai_pct": 0.0, "confidence": "none",
-                "basis": "document", "notes": ["Nothing long enough to score."],
+        return {"label": "No prose to score", "headline": "No prose to score",
+                "ai_pct": 0.0, "confidence": "none", "basis": "document", "notes": ["Nothing long enough to score."],
                 "breakdown": {"ai": 0, "uncertain": 0, "human": 0}}
     distance = abs(pct - 50)
     level = 2 if distance >= 35 else 1 if distance >= 15 else 0

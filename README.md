@@ -221,7 +221,7 @@ Paste text, drop a `.txt`, `.md` or `.html` file on the box, type a web address,
 
 The verdict comes first, then the calibrated document score, the confidence, how many sentences were flagged, and a bar showing how the words read. Notes sit underneath.
 
-When there isn't enough to go on, the verdict says so. Under about 150 words it reads "Not enough text to tell", and if several models split it reads "The models disagree". The score is still there, in smaller type. The command line and the MCP server also keep the plain label (`assessment.label`) alongside that wording (`assessment.headline`).
+When there isn't enough to go on, the verdict says so. Under about 150 words it reads "Not enough text to tell", and if several models split it reads "The models disagree". The score is still there, in smaller type. MCP results and `--json` carry both the plain label (`assessment.label`) and that wording (`assessment.headline`), and the command line's own output still prints the plain label.
 
 ![Schematic of a result page in six numbered parts. The figures in it are illustrative, not from a scan](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/diagrams/result-anatomy.png)
 
@@ -261,7 +261,7 @@ From a result you can export an HTML report, a CSV or JSON, and delete the scan.
 
 ### Compare
 
-![The Compare page with the two bundled example files scanned by five models: both read "Not enough text to tell", with document scores of 83.7% and 55.4%, with a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
+![The Compare page with the two bundled example files scanned by five models: both read "Not enough text to tell", at 83.7% and 55.4%, above a table of before, after and change](https://raw.githubusercontent.com/houtini-ai/ai-detect/main/docs/screenshots/compare-light.png)
 
 There are two boxes, each taking text or one URL, so you can check a draft against an edit. You get both verdicts side by side and a table with before, after and change for each row:
 
@@ -821,12 +821,12 @@ If you're coming from a hosted detector such as GPTZero, you keep your text on y
 pip install ".[all]"
 pip install ".[dev]"
 python -m pytest --ignore=tests/ui     # 273 tests
-python -m pytest tests/ui              # 57 browser tests
+python -m pytest tests/ui              # 60 browser tests
 python scripts/release_check.py
 ```
 
 - The 273 tests need no model and no network, except `tests/test_mcp_stdio.py`, which runs the real MCP server with the `light` model and is skipped if that model isn't downloaded.
-- The 57 browser tests cover every dashboard control and error path, and the layout by bounding box, with a fake backend and a simulated download. They're skipped without Playwright.
+- The 60 browser tests cover every dashboard control and error path, and the layout by bounding box, with a fake backend and a simulated download. They're skipped without Playwright.
 - `scripts/release_check.py` checks versions, lint and tests, scans the branch history for secrets, checks the npm tarball, and runs an install-and-scan smoke test.
 
 Where things live:

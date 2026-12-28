@@ -112,6 +112,7 @@ tbody tr:last-child td { border-bottom: 0; }
 td.num, th.num, td.r { text-align: right; white-space: nowrap; } th.num { font-family: var(--sans); }
 tr.link { cursor: pointer; } tr.link:hover td { background: var(--hover); }
 .tablewrap { max-width: 100%; overflow-x: auto; }
+tr.link:focus-visible { outline-offset: -2px; }
 .tablewrap.boxed { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 4px 10px; }
 
 /* Progress, errors, empty */
